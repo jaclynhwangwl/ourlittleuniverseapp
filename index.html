@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our Little Universe</title>
+<meta name="claude:search" content="A private relationship tracker for two people. Keep a profile, dating history, memory journal with photos, important conversations, gifts and wishlist, trips, a relationship journal, future plans and anniversary reminders. Soft sunset peach, coral and lavender look. Includes a date jar, weekly check-ins with a progress chart, automatic day milestones, a yearly recap and a PIN lock. Syncs live between partners when hosted, with export and import backup; installable as a web app.">
+<meta name="theme-color" content="#ff7e8b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Little Universe">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Great+Vibes&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: sunset peach to coral to dusk lavender. Fraunces italic for headings, Great Vibes for the logo, Quicksand for body. Side nav on desktop, bottom bar on phones. */
+:root{
+  --bg1:#fff1e8; --bg2:#ffd8cf; --bg3:#e7dcff;
+  --card:rgba(255,253,250,.82); --card-solid:#fffaf6;
+  --ink:#4a2b4f; --muted:#8b6a8d;
+  --coral:#f0566e; --peach:#ff9d6c; --lav:#8e6fd6;
+  --line:rgba(122,72,122,.16); --shadow:0 10px 30px rgba(190,90,110,.16);
+  --grad:linear-gradient(135deg,#ff9d6c,#f0566e 60%,#c06ad0);
+  --display:"Fraunces",Georgia,"Times New Roman",serif;
+  --script:"Great Vibes","Brush Script MT",cursive;
+  --body:"Quicksand",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg1:#2b1a3e; --bg2:#4a2450; --bg3:#5e2c4f;
+    --card:rgba(60,36,78,.82); --card-solid:#3b2450;
+    --ink:#fdeee6; --muted:#cdaecb;
+    --coral:#ff8a9b; --peach:#ffb48a; --lav:#c1a9f5;
+    --line:rgba(255,220,240,.16); --shadow:0 10px 30px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg1:#2b1a3e; --bg2:#4a2450; --bg3:#5e2c4f;
+  --card:rgba(60,36,78,.82); --card-solid:#3b2450;
+  --ink:#fdeee6; --muted:#cdaecb;
+  --coral:#ff8a9b; --peach:#ffb48a; --lav:#c1a9f5;
+  --line:rgba(255,220,240,.16); --shadow:0 10px 30px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:var(--body);color:var(--ink);font-size:16px;line-height:1.55;
+  background:radial-gradient(1200px 520px at 50% -10%,rgba(255,200,120,.55),transparent 70%),linear-gradient(180deg,var(--bg1),var(--bg2) 58%,var(--bg3));
+  background-attachment:fixed}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--lav);outline-offset:2px;border-radius:10px}
+.hearts{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.hearts span{position:absolute;bottom:-40px;color:var(--coral);opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{transform:translateY(0) rotate(-8deg);opacity:0}12%{opacity:.35}85%{opacity:.25}100%{transform:translateY(-110vh) rotate(14deg);opacity:0}}
+.app{position:relative;z-index:1;min-height:100%;display:grid;grid-template-columns:minmax(0,1fr)}
+.side{display:none}
+.main{width:100%;min-width:0;max-width:860px;margin:0 auto;padding:20px 16px calc(110px + env(safe-area-inset-bottom));padding-top:calc(20px + env(safe-area-inset-top))}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-around;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.bar button{flex:1;min-width:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:.72rem;font-weight:600;color:var(--muted);cursor:pointer;border-radius:14px}
+.bar button[aria-current="page"]{color:var(--coral);background:rgba(240,86,110,.1)}
+.ico{display:inline-flex;width:22px;height:22px;flex:none}
+.ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ico.fill svg{fill:currentColor;stroke:none}
+@media (min-width:860px){
+  .app{grid-template-columns:260px minmax(0,1fr)}
+  .bar{display:none}
+  .main{padding:36px 32px 60px}
+  .side{display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;padding:28px 16px;border-right:1px solid var(--line);background:var(--card);backdrop-filter:blur(14px)}
+  .side button{display:flex;align-items:center;gap:12px;border:0;background:none;text-align:left;padding:10px 14px;border-radius:14px;cursor:pointer;font-weight:600;color:var(--muted)}
+  .side button:hover{background:rgba(240,86,110,.08)}
+  .side button[aria-current="page"]{background:var(--grad);color:#fff}
+}
+.logo{font-family:var(--script);font-size:2.1rem;line-height:1;margin:0 0 18px 8px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.head h1{font-size:clamp(1.7rem,5vw,2.4rem);font-style:italic;line-height:1.15}
+.head p{margin:4px 0 0;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(240,86,110,.3);transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.ghost{background:var(--card-solid);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--coral);box-shadow:none;border:1px solid var(--coral)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.iconbtn{border:0;background:none;color:var(--muted);cursor:pointer;padding:6px;border-radius:10px;display:inline-flex}
+.iconbtn:hover{color:var(--coral);background:rgba(240,86,110,.1)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:18px}
+.grid{display:grid;gap:14px}
+.hero{text-align:center;padding:26px 18px;background:linear-gradient(160deg,rgba(255,176,120,.35),rgba(240,86,110,.2) 55%,rgba(150,110,210,.25)),var(--card)}
+.hero .names{font-family:var(--script);font-size:clamp(2.2rem,8vw,3.4rem);line-height:1.1}
+.hero .big{font-family:var(--display);font-size:clamp(2.6rem,10vw,4rem);font-weight:600;line-height:1;margin-top:8px;font-variant-numeric:tabular-nums}
+.hero .small{color:var(--muted);margin-top:6px}
+.hero .btn{margin-top:14px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media (min-width:560px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow)}
+.tile .n{font-family:var(--display);font-size:1.8rem;line-height:1;font-variant-numeric:tabular-nums}
+.tile .t{font-size:.82rem;color:var(--muted);font-weight:600}
+.tile .ico{color:var(--coral)}
+h2.sec{font-size:1.15rem;margin:22px 2px 10px;font-style:italic}
+.row{display:flex;align-items:center;gap:12px}
+.ev{display:flex;align-items:center;gap:14px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.ev:last-child{border-bottom:0}
+.ev .when{min-width:78px;text-align:center;font-weight:700;color:var(--coral);font-size:.9rem;font-variant-numeric:tabular-nums}
+.ev .tt{font-weight:700}
+.ev .ss{font-size:.85rem;color:var(--muted)}
+.chip{display:inline-block;font-size:.76rem;font-weight:700;padding:2px 10px;border-radius:999px;background:rgba(142,111,214,.16);color:var(--lav);margin-right:6px}
+.chip.warm{background:rgba(255,157,108,.2);color:var(--coral)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--card-solid);border-radius:999px;padding:6px 14px;font-weight:700;font-size:.85rem;cursor:pointer;color:var(--muted)}
+.tabs button[aria-pressed="true"]{background:var(--grad);color:#fff;border-color:transparent}
+.search{width:100%;margin:0 0 10px;padding:11px 16px 11px 42px;border-radius:999px;border:1px solid var(--line);background:var(--card-solid)}
+.searchwrap{position:relative}
+.searchwrap .ico{position:absolute;left:14px;top:11px;color:var(--muted)}
+.entry{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:16px 18px}
+.entry.done h3{text-decoration:line-through;opacity:.6}
+.entry-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.entry h3{font-size:1.2rem;line-height:1.25}
+.meta{font-size:.84rem;color:var(--muted);margin-top:4px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 0}
+.meta .d{margin-right:8px;font-weight:600}
+.acts{display:flex;flex:none}
+.body{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.lbl{display:block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:10px}
+.stars{color:var(--coral);letter-spacing:2px}
+.stops{margin:8px 0 0;padding-left:22px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.thumb{position:relative;width:92px;height:92px;border-radius:14px;overflow:hidden;border:0;padding:0;background:var(--line);cursor:pointer}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .ico{position:absolute;right:6px;bottom:6px;width:22px;height:22px;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+.check{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-weight:700;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--coral)}
+.empty{text-align:center;padding:34px 18px;color:var(--muted)}
+.empty h3{color:var(--ink);font-style:italic;margin-bottom:6px}
+.progress{height:10px;border-radius:999px;background:var(--line);overflow:hidden;margin:6px 0 14px}
+.progress i{display:block;height:100%;background:var(--grad);border-radius:999px;transition:width .4s}
+.overlay{position:fixed;inset:0;z-index:20;background:rgba(60,20,60,.5);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:640px){.overlay{align-items:center}}
+.sheet{width:100%;max-width:560px;max-height:92%;overflow:auto;background:var(--card-solid);border-radius:26px 26px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:var(--shadow)}
+@media (min-width:640px){.sheet{border-radius:26px}}
+.sheet h2{font-size:1.5rem;font-style:italic;margin-bottom:14px}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.field>label,.field>.fl{font-size:.82rem;font-weight:700;color:var(--muted)}
+.field input[type=text],.field input[type=date],.field select,.field textarea{width:100%;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg1);color:var(--ink)}
+:root[data-theme="dark"] .field input,:root[data-theme="dark"] .field select,:root[data-theme="dark"] .field textarea{background:rgba(0,0,0,.2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .field input,:root:not([data-theme="light"]) .field select,:root:not([data-theme="light"]) .field textarea{background:rgba(0,0,0,.2)}}
+.field textarea{min-height:96px;resize:vertical}
+.field .err{color:var(--coral);font-size:.8rem;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:440px){.two{grid-template-columns:1fr}}
+.heartpick{display:flex;gap:2px}
+.heartpick button{border:0;background:none;font-size:1.7rem;line-height:1;color:var(--line);cursor:pointer;padding:2px}
+.heartpick button.on{color:var(--coral)}
+.acts-row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.dlist{display:flex;flex-direction:column;gap:8px}
+.dlist .row input[type=text]{flex:2}.dlist .row input[type=date]{flex:1.4}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg1);padding:10px 18px;border-radius:999px;font-weight:700;font-size:.9rem;max-width:90%;text-align:center;box-shadow:var(--shadow)}
+@media (min-width:860px){.toast{bottom:30px}}
+.lightbox{background:rgba(20,5,25,.9);align-items:center}
+.lightbox img,.lightbox video{max-width:94vw;max-height:86vh;border-radius:14px}
+.lightbox .iconbtn{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;color:#fff}
+.note{font-size:.88rem;color:var(--muted)}
+.cols{display:grid;gap:14px}
+@media (min-width:700px){.cols.c2{grid-template-columns:1fr 1fr}}
+.lane{background:linear-gradient(135deg,rgba(255,176,120,.28),rgba(190,140,230,.25)),var(--card)}
+.lane .q{font-family:var(--display);font-style:italic;font-size:1.15rem;margin:6px 0}
+
+.qa-ta{width:100%;min-height:84px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg1);color:var(--ink);resize:vertical;margin-top:4px}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700;color:var(--muted);margin-top:10px}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.sync.live i{background:#3fb37f}
+.lock{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:radial-gradient(1200px 520px at 50% -10%,rgba(255,200,120,.55),transparent 70%),linear-gradient(180deg,var(--bg1),var(--bg2) 58%,var(--bg3))}
+.lock h1{font-family:var(--script);font-size:2.6rem;font-weight:400;text-align:center;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dots{display:flex;gap:14px;height:20px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--coral)}
+.dots i.on{background:var(--coral)}
+.dots.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.keypad{display:grid;grid-template-columns:repeat(3,72px);gap:14px;margin-top:8px}
+.keypad button{height:72px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-family:var(--display);font-size:1.6rem;cursor:pointer;box-shadow:var(--shadow)}
+.keypad button:active{background:var(--grad);color:#fff}
+.keypad .ghostk{border:0;background:none;box-shadow:none;font-size:.95rem;font-family:var(--body);font-weight:700;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:var(--shadow)}
+.kpi b{display:block;font-family:var(--display);font-size:1.7rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.76rem;font-weight:700;color:var(--muted)}
+.delta{font-size:.8rem;font-weight:700;color:var(--lav)}
+.scores{display:grid;gap:10px}
+.sc{display:grid;grid-template-columns:104px 1fr 24px;align-items:center;gap:10px;font-size:.9rem;font-weight:600}
+.sc input{width:100%;accent-color:var(--coral)}
+.sc output{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.minibars{display:grid;gap:6px;margin-top:10px}
+@media (min-width:560px){.minibars{grid-template-columns:1fr 1fr;gap:6px 18px}}
+.mb{display:grid;grid-template-columns:96px 1fr 18px;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);font-weight:600}
+.mb i{height:8px;border-radius:99px;background:var(--line);position:relative;overflow:hidden;display:block}
+.mb i::after{content:"";position:absolute;inset:0;width:var(--w);background:var(--grad);border-radius:99px}
+.mb b{color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.jarcard{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:14px}
+.jarcard svg{width:104px;height:auto;display:block}
+.pull{font-family:var(--display);font-style:italic;font-size:1.8rem;line-height:1.25;text-align:center;margin:10px 0;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:scale(.4) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+.yearbar{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:10px}
+.yearbar div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:.7rem;color:var(--muted);font-weight:700}
+.yearbar i{width:100%;border-radius:8px 8px 3px 3px;background:var(--line);min-height:4px;display:block}
+.yearbar .peak i{background:var(--grad)}
+.hbar{display:grid;grid-template-columns:120px 1fr 26px;gap:8px;align-items:center;margin:6px 0;font-size:.88rem;font-weight:600}
+.hbar i{height:10px;border-radius:99px;background:var(--grad);display:block}
+noscript{display:block;padding:40px;text-align:center}
+</style>
+</head>
+<body>
+<div class="hearts" id="hearts" aria-hidden="true"></div>
+<div class="app">
+  <nav class="side" id="side" aria-label="Sections"></nav>
+  <main class="main" id="main"></main>
+</div>
+<nav class="bar" id="bar" aria-label="Main sections"></nav>
+<div id="layer"></div>
+<noscript>Our Little Universe needs JavaScript to run.</noscript>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const k in (props || {})) {
+    const v = props[k];
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (k === "value") n.value = v;
+    else if (k === "checked") n.checked = !!v;
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  kids.flat().forEach(c => { if (c == null || c === false) return; n.append(c.nodeType ? c : document.createTextNode(String(c))); });
+  return n;
+}
+const ICONS = {
+  heart: "M12 20.5s-7.5-4.6-9-9.2C2 8 4 5.5 6.8 5.5c1.9 0 3.2 1 5.2 3 2-2 3.3-3 5.2-3 2.8 0 4.8 2.5 3.8 5.8-1.5 4.6-9 9.2-9 9.2z",
+  home: "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",
+  user: "M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-4 4-6 8-6s8 2 8 6",
+  calendar: "M6 5h12a3 3 0 013 3v10a3 3 0 01-3 3H6a3 3 0 01-3-3V8a3 3 0 013-3zM3 10h18M8 3v4M16 3v4",
+  camera: "M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 100 7 3.5 3.5 0 000-7z",
+  chat: "M4 5h16v11H9l-5 4z",
+  gift: "M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C9 9 8 4 11 4c2 0 1 5 1 5zM12 9c3 0 4-5 1-5-2 0-1 5-1 5z",
+  plane: "M21 3L10 14M21 3l-6 18-4-7-7-4z",
+  book: "M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h10",
+  star: "M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 17l-5.6 3 1.3-6.2L3 9.5l6.3-.7z",
+  bell: "M6 17v-6a6 6 0 0112 0v6l2 2H4zM10 21h4",
+  more: "M5 12h.01M12 12h.01M19 12h.01",
+  plus: "M12 5v14M5 12h14",
+  trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",
+  pencil: "M4 20l1-4L16 5l3 3L8 19zM14 7l3 3",
+  x: "M6 6l12 12M18 6L6 18",
+  download: "M12 4v11M7 10l5 5 5-5M5 20h14",
+  upload: "M12 16V5M7 10l5-5 5 5M5 20h14",
+  search: "M11 5a6 6 0 100 12 6 6 0 000-12zM16 16l4 4",
+  image: "M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6",
+  play: "M8 5v14l11-7z",
+  shuffle: "M4 7h4l8 10h4M4 17h4l3-4M13 11l3-4h4M18 5l2 2-2 2M18 15l2 2-2 2",
+  jar: "M8 3h8M7 3v3l-2 3v10a2 2 0 002 2h10a2 2 0 002-2V9l-2-3V3M5 9h14"
+};
+function icon(name, filled) {
+  const s = el("span", { class: "ico" + (filled ? " fill" : ""), "aria-hidden": "true" });
+  s.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + ICONS[name] + '"/></svg>';
+  return s;
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad = n => String(n).padStart(2, "0");
+const isoDate = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const parseD = s => { if (!s) return null; const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+const fmtDate = s => { const d = parseD(s); return d ? d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : ""; };
+const clampDate = (y, m, day) => new Date(y, m, Math.min(day, new Date(y, m + 1, 0).getDate()));
+function nextOcc(s, repeat) {
+  const d = parseD(s); if (!d) return null; const t = today();
+  if (repeat === "once") return d >= t ? d : null;
+  if (repeat === "month") {
+    let c = clampDate(t.getFullYear(), t.getMonth(), d.getDate());
+    if (c < t) c = clampDate(t.getFullYear(), t.getMonth() + 1, d.getDate());
+    return c;
+  }
+  let c = clampDate(t.getFullYear(), d.getMonth(), d.getDate());
+  if (c < t) c = clampDate(t.getFullYear() + 1, d.getMonth(), d.getDate());
+  return c;
+}
+
+/* ---------- storage (IndexedDB, with fallbacks) ---------- */
+const idb = {
+  db: null,
+  open() {
+    return new Promise((res, rej) => {
+      try {
+        const r = indexedDB.open("ourlovebook", 1);
+        r.onupgradeneeded = () => { r.result.createObjectStore("kv"); r.result.createObjectStore("media"); };
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      } catch (e) { rej(e); }
+    });
+  },
+  tx(store, mode, fn) {
+    return new Promise((res, rej) => {
+      const t = this.db.transaction(store, mode); const rq = fn(t.objectStore(store));
+      t.oncomplete = () => res(rq && rq.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+    });
+  }
+};
+const mem = { media: {} };
+const store = {
+  persistent: false,
+  async init() { try { idb.db = await idb.open(); this.persistent = true; } catch (e) { idb.db = null; } },
+  async get(s, k) {
+    if (idb.db) { try { return await idb.tx(s, "readonly", o => o.get(k)); } catch (e) {} }
+    if (s === "kv") { try { return JSON.parse(localStorage.getItem("lb_" + k) || "null"); } catch (e) { return null; } }
+    return mem[s][k];
+  },
+  async put(s, k, v) {
+    if (idb.db) { try { await idb.tx(s, "readwrite", o => o.put(v, k)); return; } catch (e) {} }
+    if (s === "kv") { try { localStorage.setItem("lb_" + k, JSON.stringify(v)); } catch (e) {} return; }
+    mem[s][k] = v;
+  },
+  async del(s, k) { if (idb.db) { try { await idb.tx(s, "readwrite", o => o.delete(k)); } catch (e) {} } delete mem[s][k]; },
+  async keys(s) { if (idb.db) { try { return await idb.tx(s, "readonly", o => o.getAllKeys()); } catch (e) {} } return Object.keys(mem[s] || {}); },
+  async clear(s) { if (idb.db) { try { await idb.tx(s, "readwrite", o => o.clear()); } catch (e) {} } mem[s] = {}; if (s === "kv") { try { localStorage.removeItem("lb_state"); } catch (e) {} } }
+};
+
+const KEYS = ["dates", "memories", "talks", "gifts", "travel", "journal", "plans", "reminders", "jar", "checkins", "qa"];
+const blankState = () => ({ v: 1, profile: { dates: [] }, items: Object.fromEntries(KEYS.map(k => [k, []])), tomb: {}, synced: {} });
+let S = blankState();
+async function load() {
+  await store.init();
+  const saved = await store.get("kv", "state");
+  if (saved) { S = Object.assign(blankState(), saved); S.items = Object.assign(blankState().items, saved.items || {}); S.profile = Object.assign({ dates: [] }, saved.profile || {}); }
+}
+const save = () => store.put("kv", "state", S);
+function applyDefaultNames() { if (!S.profile.name1) S.profile.name1 = "Jaclyn"; if (!S.profile.name2) S.profile.name2 = "Casper"; }
+
+/* ---------- media ---------- */
+const urlCache = {};
+async function mediaURL(id) {
+  if (urlCache[id]) return urlCache[id];
+  let rec = await store.get("media", id);
+  if (!rec) rec = await Sync.fetchMedia(id);
+  if (!rec) return null;
+  return (urlCache[id] = URL.createObjectURL(rec.blob));
+}
+async function shrinkBlob(blob, max, q) {
+  const bmp = await createImageBitmap(blob);
+  const sc = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, "image/jpeg", q));
+}
+const compress = file => shrinkBlob(file, 1100, 0.78);
+async function addMedia(file) {
+  const id = uid();
+  if (file.type.startsWith("image/")) {
+    const blob = await compress(file);
+    await store.put("media", id, { blob, type: "image" });
+    Sync.uploadMedia(id);
+    return { id, type: "image" };
+  }
+  if (file.type.startsWith("video/")) {
+    if (file.size > 40 * 1024 * 1024) throw new Error("Videos can be up to 40 MB each.");
+    await store.put("media", id, { blob: file, type: "video" });
+    if (Sync.on) toast("Videos stay on this device. Photos are shared with your partner.");
+    return { id, type: "video" };
+  }
+  throw new Error("Pick a photo or a video.");
+}
+async function dropMedia(list, remote = true) {
+  for (const m of list || []) { await store.del("media", m.id); if (remote) Sync.removeMedia(m.id); if (urlCache[m.id]) { URL.revokeObjectURL(urlCache[m.id]); delete urlCache[m.id]; } }
+}
+
+/* ---------- toast + dialogs ---------- */
+let toastTimer;
+function toast(msg) {
+  document.querySelectorAll(".toast").forEach(t => t.remove());
+  const t = el("div", { class: "toast", role: "status" }, msg); document.body.append(t);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 3400);
+}
+function openSheet(content, opts = {}) {
+  const prev = document.activeElement;
+  const ov = el("div", { class: "overlay" });
+  const sh = el("div", { class: "sheet", role: "dialog", "aria-modal": "true" }, content);
+  ov.append(sh);
+  const close = () => { document.removeEventListener("keydown", onKey); ov.remove(); if (prev && prev.focus) try { prev.focus(); } catch (e) {} if (opts.onClose) opts.onClose(); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  ov.addEventListener("mousedown", e => { if (e.target === ov) close(); });
+  document.addEventListener("keydown", onKey);
+  $("#layer").append(ov);
+  const first = sh.querySelector("input,textarea,select,button"); if (first) first.focus();
+  return close;
+}
+function confirmBox(title, text, okLabel, onOk, danger = true) {
+  let close;
+  const body = el("div", null,
+    el("h2", null, title), el("p", { class: "note", style: "font-size:1rem" }, text),
+    el("div", { class: "acts-row" },
+      el("button", { class: "btn ghost", type: "button", onclick: () => close() }, "Cancel"),
+      el("button", { class: "btn" + (danger ? " danger" : ""), type: "button", onclick: async () => { close(); await onOk(); } }, okLabel)));
+  close = openSheet(body);
+}
+async function showMedia(m) {
+  const u = await mediaURL(m.id); if (!u) return;
+  const ov = el("div", { class: "overlay lightbox" });
+  const close = () => { document.removeEventListener("keydown", onKey); ov.remove(); };
+  const onKey = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  ov.append(m.type === "video" ? el("video", { src: u, controls: true, autoplay: true, playsinline: true }) : el("img", { src: u, alt: "" }),
+    el("button", { class: "iconbtn", "aria-label": "Close", onclick: close }, icon("x")));
+  ov.addEventListener("mousedown", e => { if (e.target === ov) close(); });
+  $("#layer").append(ov);
+}
+function thumbsFor(list, removable, onRemove) {
+  const wrap = el("div", { class: "thumbs" });
+  (list || []).forEach(m => {
+    const media = m.type === "video" ? el("video", { muted: true, preload: "metadata", playsinline: true }) : el("img", { alt: "Photo", loading: "lazy" });
+    mediaURL(m.id).then(u => { if (u) media.src = m.type === "video" ? u + "#t=0.1" : u; });
+    const b = el("button", { class: "thumb", type: "button", "aria-label": m.type === "video" ? "Play video" : "Open photo", onclick: () => showMedia(m) }, media, m.type === "video" ? icon("play", true) : null);
+    if (removable) {
+      const w = el("div", { style: "position:relative" }, b, el("button", { class: "iconbtn", type: "button", "aria-label": "Remove", style: "position:absolute;top:2px;right:2px;background:rgba(0,0,0,.55);color:#fff;padding:3px", onclick: () => onRemove(m) }, icon("x")));
+      wrap.append(w);
+    } else wrap.append(b);
+  });
+  return wrap;
+}
+
+/* ---------- couple data ---------- */
+const names = () => [S.profile.name1 || "Jaclyn", S.profile.name2 || "Casper"];
+function together() {
+  const a = parseD(S.profile.anniversary); if (!a) return null;
+  const t = today(); const days = Math.round((t - a) / 864e5);
+  if (days < 0) return { future: -days };
+  let y = t.getFullYear() - a.getFullYear(), m = t.getMonth() - a.getMonth(), d = t.getDate() - a.getDate();
+  if (d < 0) { m--; d += new Date(t.getFullYear(), t.getMonth(), 0).getDate(); }
+  if (m < 0) { y--; m += 12; }
+  return { days, y, m, d };
+}
+function allEvents() {
+  const p = S.profile, [n1, n2] = names(), ev = [];
+  if (p.anniversary) {
+    ev.push({ title: "Our anniversary", date: p.anniversary, repeat: "year", auto: true, anniv: true });
+    ev.push({ title: "Our monthiversary", date: p.anniversary, repeat: "month", auto: true, monthly: true });
+  }
+  if (p.bday1) ev.push({ title: n1 + "'s birthday", date: p.bday1, repeat: "year", auto: true });
+  if (p.bday2) ev.push({ title: n2 + "'s birthday", date: p.bday2, repeat: "year", auto: true });
+  (p.dates || []).forEach(d => { if (d.label && d.date) ev.push({ title: d.label, date: d.date, repeat: "year", auto: true }); });
+  milestoneList().filter(m => m.date >= today()).slice(0, 2).forEach(m => ev.push({ title: "Day " + m.n.toLocaleString() + " together", date: isoDate(m.date), repeat: "once", auto: true, milestone: m.n }));
+  S.items.reminders.forEach(r => ev.push({ title: r.title, date: r.date, repeat: r.repeat || "once", note: r.note, id: r.id }));
+  return ev.map(e => ({ ...e, next: nextOcc(e.date, e.repeat) })).filter(e => e.next).sort((a, b) => a.next - b.next);
+}
+function countdown(e) {
+  const d = Math.round((e.next - today()) / 864e5);
+  return d === 0 ? "Today" : d === 1 ? "Tomorrow" : "in " + d + " days";
+}
+function eventSub(e) {
+  const o = parseD(e.date); const base = e.next.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+  if (e.anniv) { const y = e.next.getFullYear() - o.getFullYear(); return base + " · " + y + (y === 1 ? " year" : " years") + " together"; }
+  if (e.monthly) { const m = (e.next.getFullYear() - o.getFullYear()) * 12 + e.next.getMonth() - o.getMonth(); return base + " · month " + m; }
+  if (e.milestone) return base + " · " + e.milestone.toLocaleString() + " days together";
+  return base + (e.note ? " · " + e.note : "");
+}
+
+/* ---------- module definitions ---------- */
+const MILESTONE_DAYS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1250, 1500, 1750, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 6000, 7000, 8000, 9000, 10000];
+function milestoneList() {
+  const a = parseD(S.profile.anniversary); if (!a) return [];
+  return MILESTONE_DAYS.map(n => ({ n, date: new Date(a.getFullYear(), a.getMonth(), a.getDate() + n) }));
+}
+const AREAS = [["comm", "Communication"], ["time", "Quality time"], ["affection", "Affection"], ["trust", "Trust"], ["fun", "Fun"], ["support", "Support"]];
+function weekStart(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+function avgScore(c) { const v = AREAS.map(([k]) => c.scores && c.scores[k]).filter(Boolean); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }
+function latestCheckin(excl) {
+  return S.items.checkins.filter(x => !excl || (x.id !== excl.id && x.week < excl.week)).sort((a, b) => (a.week < b.week ? 1 : -1))[0];
+}
+function checkinStats() {
+  const list = S.items.checkins.slice().sort((a, b) => (a.week < b.week ? -1 : 1));
+  const weeks = new Set(list.map(c => isoDate(weekStart(parseD(c.week)))));
+  let streak = 0; const w = weekStart(today()); if (!weeks.has(isoDate(w))) w.setDate(w.getDate() - 7);
+  while (weeks.has(isoDate(w))) { streak++; w.setDate(w.getDate() - 7); }
+  const rated = list.filter(c => c.lastDone);
+  const pts = rated.reduce((a, c) => a + (c.lastDone === "yes" ? 1 : c.lastDone === "part" ? 0.5 : 0), 0);
+  const avgs = list.map(avgScore).filter(x => x != null);
+  return { list, streak, rate: rated.length ? Math.round(pts / rated.length * 100) : null, latest: avgs.length ? avgs[avgs.length - 1] : null, prev: avgs.length > 1 ? avgs[avgs.length - 2] : null, avgs };
+}
+const MOODS = ["😊 Happy", "🥰 Loved", "😌 Calm", "🤍 Grateful", "✨ Hopeful", "😔 Down", "😤 Frustrated", "😢 Hurt"];
+const MODS = {
+  dates: { label: "Dating History", icon: "calendar", blurb: "Every date, saved with how it felt.", add: "Log a date", dateKey: "date",
+    empty: "Your first date story goes here. Where did you go, and what made it yours?",
+    fields: [
+      { k: "title", label: "Name this date", type: "text", req: true, title: true, ph: "Sunset picnic at the pier" },
+      { k: "date", label: "Date", type: "date", req: true, today: true },
+      { k: "location", label: "Location", type: "text", chip: true, ph: "Where were you?" },
+      { k: "activity", label: "Activity", type: "text", chip: true, ph: "Dinner, hike, movie night" },
+      { k: "rating", label: "How did it feel?", type: "hearts" },
+      { k: "notes", label: "Experience and description", type: "textarea", body: true, ph: "What happened, what you talked about, what you want to remember" },
+      { k: "media", label: "Photos", type: "media" }] },
+  memories: { label: "Memory Journal", icon: "camera", blurb: "Photos, videos and the little moments.", add: "Add a memory", dateKey: "date",
+    empty: "Save the first photo, video or moment you never want to forget.",
+    fields: [
+      { k: "title", label: "Title", type: "text", req: true, title: true, ph: "The night we danced in the kitchen" },
+      { k: "date", label: "Date", type: "date", today: true },
+      { k: "tag", label: "Kind of moment", type: "select", chip: true, opts: ["Milestone", "Everyday magic", "Funny", "Cozy", "Adventure", "Sweet surprise"] },
+      { k: "story", label: "The story", type: "textarea", body: true, ph: "Tell it the way you would tell it years from now" },
+      { k: "media", label: "Photos and videos", type: "media" }] },
+  talks: { label: "Conversations", icon: "chat", blurb: "Important talks and your own reflections.", add: "Add an entry", dateKey: "date", filter: "kind",
+    empty: "Write down a talk that mattered, or a thought you want to keep.",
+    fields: [
+      { k: "kind", label: "Type", type: "select", chip: true, opts: ["Important conversation", "Personal reflection"], req: true },
+      { k: "title", label: "Title", type: "text", req: true, title: true, ph: "Talking about moving in together" },
+      { k: "date", label: "Date", type: "date", today: true },
+      { k: "by", label: "Who was it", type: "names", both: true, chip: true },
+      { k: "notes", label: "What was said or felt", type: "textarea", body: true, lbl: "What was said or felt" },
+      { k: "outcome", label: "What you agreed or learned", type: "textarea", body: true, lbl: "Agreed or learned" }] },
+  gifts: { label: "Gifts & Wishlist", icon: "gift", blurb: "What you gave, what you got and what to give next.", add: "Add a gift", dateKey: "date", filter: "kind", toggle: "got", toggleLabel: "Got it",
+    empty: "Save a gift idea before you forget it, or log one you exchanged.",
+    fields: [
+      { k: "kind", label: "Type", type: "select", chip: true, opts: ["Gift given", "Gift received", "Gift idea", "Wishlist"], req: true },
+      { k: "title", label: "Gift", type: "text", req: true, title: true, ph: "Vinyl of our song" },
+      { k: "who", label: "For or from", type: "names", chip: true },
+      { k: "occasion", label: "Occasion", type: "text", chip: true, ph: "Birthday, anniversary, just because" },
+      { k: "date", label: "Date", type: "date" },
+      { k: "note", label: "Notes", type: "textarea", body: true, ph: "Size, colour, where to find it, how they reacted" },
+      { k: "got", label: "Got it or bought it", type: "check" },
+      { k: "media", label: "Photos", type: "media" }] },
+  travel: { label: "Travel Together", icon: "plane", blurb: "Trips you took and trips you are dreaming up.", add: "Add a trip", dateKey: "start", range: ["start", "end"], filter: "status",
+    empty: "Add a trip you took, or one you are planning together.",
+    fields: [
+      { k: "title", label: "Destination", type: "text", req: true, title: true, ph: "Lisbon, Portugal" },
+      { k: "status", label: "Status", type: "select", chip: true, opts: ["Dreaming", "Planned", "Booked", "Been there"], req: true },
+      { k: "start", label: "From", type: "date" },
+      { k: "end", label: "To", type: "date" },
+      { k: "itinerary", label: "Itinerary (one stop per line)", type: "textarea", list: true, lbl: "Itinerary", ph: "Day 1: Alfama walk\nDay 2: Sintra day trip" },
+      { k: "experiences", label: "Experiences", type: "textarea", body: true, lbl: "Experiences", ph: "Favourite moments, food, surprises" },
+      { k: "media", label: "Photos and videos", type: "media" }] },
+  journal: { label: "Relationship Journal", icon: "book", blurb: "Feelings, big moments, challenges and how you worked through them.", add: "Write an entry", dateKey: "date", filter: "kind",
+    empty: "Start with how you feel today, or a moment that changed something between you.",
+    fields: [
+      { k: "kind", label: "Type", type: "select", chip: true, opts: ["Feeling", "Memorable event", "Challenge", "Resolution"], req: true },
+      { k: "title", label: "Title", type: "text", req: true, title: true, ph: "What I am feeling today" },
+      { k: "date", label: "Date", type: "date", today: true },
+      { k: "mood", label: "Mood", type: "select", chip: true, opts: MOODS, blank: true },
+      { k: "by", label: "Written by", type: "names", both: true, chip: true },
+      { k: "entry", label: "What happened and how it felt", type: "textarea", body: true },
+      { k: "resolution", label: "How you worked through it (optional)", type: "textarea", body: true, lbl: "How we worked through it" }] },
+  plans: { label: "Future Plans", icon: "star", blurb: "Couple goals, bucket lists and things to do together.", add: "Add a plan", dateKey: "target", filter: "cat", toggle: "done", toggleLabel: "Done", progress: true,
+    empty: "Start your bucket list. What do you want to do together someday?",
+    fields: [
+      { k: "title", label: "Plan or goal", type: "text", req: true, title: true, ph: "Watch the northern lights" },
+      { k: "cat", label: "List", type: "select", chip: true, opts: ["Couple goal", "Bucket list", "Do together"], req: true },
+      { k: "target", label: "Target date (optional)", type: "date" },
+      { k: "note", label: "Notes", type: "textarea", body: true },
+      { k: "done", label: "Done", type: "check" }] },
+  jar: { label: "Date Jar", icon: "jar", blurb: "Date ideas to pull when you cannot decide.", add: "Add an idea", dateKey: "doneOn", filter: "cat", toggle: "done", toggleLabel: "Done", top: () => jarTop(),
+    empty: "Drop in a few ideas: a picnic, a pottery class, a night of board games.",
+    fields: [
+      { k: "title", label: "Date idea", type: "text", req: true, title: true, ph: "Stargazing with hot chocolate" },
+      { k: "cat", label: "Kind of date", type: "select", chip: true, opts: ["At home", "Outdoors", "Food & drinks", "Adventure", "Free", "Romantic", "Surprise"] },
+      { k: "note", label: "Notes", type: "textarea", body: true, ph: "Where, what to bring, a budget" },
+      { k: "done", label: "Already done", type: "check" }] },
+  checkins: { label: "Weekly Check-in", icon: "heart", blurb: "Rate the week, say what matters and pick one thing to grow.", add: "New check-in", dateKey: "week", top: () => checkinTop(),
+    autoTitle: out => "Week of " + fmtDate(isoDate(weekStart(parseD(out.week)))),
+    empty: "Once a week, rate how things felt and choose one small thing to do together. Your progress shows up here.",
+    extra: it => {
+      const box = el("div"); const a = avgScore(it);
+      if (a != null) box.append(el("div", { style: "margin-top:8px" }, el("span", { class: "chip warm" }, "Average " + a.toFixed(1) + " / 10")),
+        el("div", { class: "minibars" }, AREAS.map(([k, l]) => el("div", { class: "mb" }, el("span", null, l), el("i", { style: "--w:" + ((it.scores[k] || 0) * 10) + "%" }), el("b", null, it.scores[k] || "–")))));
+      if (it.action) box.append(el("span", { class: "lbl" }, "This week's action"), el("p", { class: "body", style: "margin-top:2px" }, it.action));
+      const ld = { yes: "Last week's action: done", part: "Last week's action: partly done", no: "Last week's action: not this time" }[it.lastDone];
+      if (ld) box.append(el("div", { style: "margin-top:8px" }, el("span", { class: "chip" }, ld)));
+      return box;
+    },
+    fields: [
+      { k: "week", label: "Week of", type: "date", req: true, today: true },
+      { k: "scores", label: "How did this week feel? (1 to 10)", type: "scores" },
+      { k: "well", label: "What went well", type: "textarea", body: true, lbl: "What went well" },
+      { k: "hard", label: "What needs care", type: "textarea", body: true, lbl: "What needs care" },
+      { k: "thanks", label: "One thing I appreciated", type: "textarea", body: true, lbl: "Appreciated" },
+      { k: "lastDone", label: "Did we do last week's action?", type: "select", opts: [["", "No action last week"], ["yes", "Yes, we did it"], ["part", "Partly"], ["no", "Not this time"]],
+        hint: ctx => { const p = latestCheckin(ctx.item); return p && p.action ? "Last week we planned: " + p.action : ""; } },
+      { k: "action", label: "One thing we will do this week to grow closer", type: "text", ph: "A phone-free dinner, a long walk, a 10 minute talk each night" }] },
+  qa: { label: "Q&A Game", icon: "chat", blurb: "Pull a question and answer on your own phones.", add: "Write our own question", dateKey: "date", defaults: { kind: "q" },
+    fields: [
+      { k: "title", label: "Your question", type: "text", req: true, title: true, ph: "What made you smile today?" },
+      { k: "cat", label: "Type", type: "select", opts: ["Fun", "Deep", "Memories", "Future", "Flirty", "Our own"], req: true }] },
+  reminders: { label: "Anniversary & Reminders", icon: "bell", blurb: "Special occasions and upcoming milestones.", add: "Add a reminder", dateKey: "date", custom: true,
+    empty: "",
+    fields: [
+      { k: "title", label: "What is the occasion", type: "text", req: true, title: true, ph: "Our first trip anniversary" },
+      { k: "date", label: "Date", type: "date", req: true, today: true },
+      { k: "repeat", label: "Repeats", type: "select", opts: [["year", "Every year"], ["month", "Every month"], ["once", "Just once"]], req: true },
+      { k: "note", label: "Note", type: "textarea", ph: "A plan, a gift idea, a place" }] }
+};
+const PROFILE_FIELDS = [
+  { k: "name1", label: "Your name", type: "text", ph: "First partner" },
+  { k: "name2", label: "Partner's name", type: "text", ph: "Second partner" },
+  { k: "nick1", label: "Nickname for you", type: "text" },
+  { k: "nick2", label: "Nickname for your partner", type: "text" },
+  { k: "status", label: "Relationship status", type: "select", blank: true, opts: ["Just started dating", "Dating", "In a relationship", "Engaged", "Married", "Long distance", "It's complicated"] },
+  { k: "anniversary", label: "Anniversary (the day you got together)", type: "date" },
+  { k: "bday1", label: "Your birthday", type: "date" },
+  { k: "bday2", label: "Partner's birthday", type: "date" },
+  { k: "story", label: "Our story in a few lines", type: "textarea", wide: true, ph: "How you met, what you love about each other" },
+  { k: "photo", label: "Couple photo", type: "media", max: 1, wide: true },
+  { k: "dates", label: "Other important dates", type: "dates", wide: true }
+];
+
+/* ---------- form builder ---------- */
+function buildForm(fields, vals, ctx) {
+  const node = el("div"), getters = {}, widgets = [];
+  const pair = [];
+  fields.forEach(f => {
+    const id = "f-" + f.k; const v = vals[f.k];
+    const wrap = el("div", { class: "field" });
+    let lab = el("label", { for: id }, f.label);
+    const optList = () => (f.type === "names" ? [...(f.both ? ["Both of us"] : []), ...names()] : f.opts || []).map(o => Array.isArray(o) ? o : [o, o]);
+    if (f.type === "text") { const i = el("input", { type: "text", id, value: v || "", placeholder: f.ph || "", maxlength: 140 }); wrap.append(lab, i); getters[f.k] = () => i.value.trim(); }
+    else if (f.type === "textarea") { const i = el("textarea", { id, placeholder: f.ph || "" }); i.value = v || ""; wrap.append(lab, i); getters[f.k] = () => i.value.trim(); }
+    else if (f.type === "date") { const i = el("input", { type: "date", id, value: v != null ? v : (f.today ? isoDate(new Date()) : "") }); wrap.append(lab, i); getters[f.k] = () => i.value; }
+    else if (f.type === "select" || f.type === "names") {
+      const i = el("select", { id }); if (f.blank || f.type === "names") i.append(el("option", { value: "" }, f.type === "names" ? "Not set" : "Choose"));
+      optList().forEach(([val, txt]) => i.append(el("option", { value: val }, txt)));
+      i.value = v != null ? v : (f.blank || f.type === "names" ? "" : optList()[0][0]);
+      if (f.type === "names" && v && ![...i.options].some(o => o.value === v)) { i.append(el("option", { value: v }, v)); i.value = v; }
+      wrap.append(lab, i); getters[f.k] = () => i.value;
+    }
+    else if (f.type === "check") {
+      const i = el("input", { type: "checkbox", id, checked: !!v }); wrap.append(el("label", { class: "check", for: id }, i, f.label)); getters[f.k] = () => i.checked;
+    }
+    else if (f.type === "hearts") {
+      let cur = v || 0; const row = el("div", { class: "heartpick", role: "group", "aria-label": f.label });
+      const paint = () => [...row.children].forEach((b, n) => { b.classList.toggle("on", n < cur); b.setAttribute("aria-pressed", String(n < cur)); });
+      for (let n = 1; n <= 5; n++) row.append(el("button", { type: "button", "aria-label": n + " of 5 hearts", onclick: () => { cur = cur === n ? 0 : n; paint(); } }, "♥"));
+      paint(); wrap.append(el("span", { class: "fl" }, f.label), row); getters[f.k] = () => cur;
+    }
+    else if (f.type === "media") {
+      let list = (v || []).slice(); const initial = list.slice(); const added = [];
+      const host = el("div"); const status = el("span", { class: "note" });
+      const draw = () => { host.replaceChildren(thumbsFor(list, true, m => { list = list.filter(x => x.id !== m.id); draw(); })); };
+      const inp = el("input", { type: "file", accept: "image/*,video/*", multiple: f.max !== 1, hidden: true, id });
+      inp.addEventListener("change", async () => {
+        status.textContent = "Saving…";
+        for (const file of [...inp.files]) {
+          try {
+            if (f.max === 1 && list.length) { list = []; }
+            const m = await addMedia(file); added.push(m); list.push(m);
+          } catch (e) { toast(e.message && e.message.length < 80 ? e.message : "That file could not be added."); }
+        }
+        inp.value = ""; status.textContent = ""; draw();
+      });
+      wrap.append(el("span", { class: "fl" }, f.label), host, el("div", { class: "row", style: "margin-top:6px" }, el("button", { class: "btn ghost", type: "button", onclick: () => inp.click() }, icon("image"), f.max === 1 ? "Choose photo" : "Add photos or videos"), status), inp);
+      draw(); getters[f.k] = () => list;
+      widgets.push({ initial, added, get: () => list });
+    }
+    else if (f.type === "scores") {
+      const cur = { ...(v || {}) }; AREAS.forEach(([k]) => { if (!cur[k]) cur[k] = 7; });
+      const box = el("div", { class: "scores" });
+      AREAS.forEach(([k, l]) => {
+        const out = el("output", null, String(cur[k]));
+        const inp = el("input", { type: "range", min: 1, max: 10, step: 1, value: cur[k], id: id + "-" + k, oninput: e => { cur[k] = +e.target.value; out.textContent = cur[k]; } });
+        box.append(el("label", { class: "sc", for: id + "-" + k }, el("span", null, l), inp, out));
+      });
+      wrap.append(el("span", { class: "fl" }, f.label), box); getters[f.k] = () => ({ ...cur });
+    }
+    else if (f.type === "dates") {
+      let rows = (v || []).map(x => ({ ...x })); const host = el("div", { class: "dlist" });
+      const draw = () => {
+        host.replaceChildren(...rows.map((r, n) => el("div", { class: "row" },
+          el("input", { type: "text", value: r.label || "", placeholder: "First kiss", "aria-label": "Occasion", oninput: e => { r.label = e.target.value; } }),
+          el("input", { type: "date", value: r.date || "", "aria-label": "Date", oninput: e => { r.date = e.target.value; } }),
+          el("button", { class: "iconbtn", type: "button", "aria-label": "Remove date", onclick: () => { rows.splice(n, 1); draw(); } }, icon("x")))));
+        host.append(el("div", null, el("button", { class: "btn ghost", type: "button", onclick: () => { rows.push({ label: "", date: "" }); draw(); } }, icon("plus"), "Add a date")));
+      };
+      draw(); wrap.append(el("span", { class: "fl" }, f.label), host); getters[f.k] = () => rows.filter(r => r.label && r.date);
+    }
+    if (f.hint) { const h = f.hint(ctx || {}); if (h) wrap.insertBefore(el("span", { class: "note" }, h), wrap.children[1] || null); }
+    if (f.wide || ["textarea", "media", "dates", "check", "hearts", "scores"].includes(f.type) || f.title) { flush(); node.append(wrap); }
+    else { pair.push(wrap); if (pair.length === 2) flush(); }
+  });
+  flush();
+  function flush() { if (!pair.length) return; node.append(pair.length === 2 ? el("div", { class: "two" }, ...pair) : pair[0]); pair.length = 0; }
+  return {
+    node,
+    collect() {
+      const out = {}; const errs = [];
+      fields.forEach(f => { out[f.k] = getters[f.k](); if (f.req && !out[f.k]) errs.push(f); });
+      return { out, errs };
+    },
+    async commit() { for (const w of widgets) { const keep = new Set(w.get().map(m => m.id)); await dropMedia(w.initial.filter(m => !keep.has(m.id))); } },
+    async discard() { for (const w of widgets) { const keep = new Set(w.initial.map(m => m.id)); await dropMedia(w.added.filter(m => !keep.has(m.id))); } }
+  };
+}
+function openEntryForm(key, item, prefill) {
+  const M = MODS[key]; const editing = !!item; let close;
+  const form = buildForm(M.fields, item || prefill || {}, { item });
+  const err = el("div", { class: "err", role: "alert", style: "color:var(--coral);font-weight:700;margin-bottom:8px" });
+  let saved = false;
+  const submit = async () => {
+    const { out, errs } = form.collect();
+    if (errs.length) { err.textContent = "Please fill in: " + errs.map(f => f.label.toLowerCase()).join(", ") + "."; return; }
+    if (M.autoTitle) out.title = M.autoTitle(out);
+    const rec = Object.assign(item || { id: uid(), created: Date.now(), ...(M.defaults || {}) }, out, { updated: Date.now() });
+    if (!editing) S.items[key].push(rec);
+    await form.commit(); await save(); Sync.pushItem(key, rec); saved = true; close(); toast(editing ? "Saved" : "Added with love"); render();
+  };
+  const body = el("form", { onsubmit: e => { e.preventDefault(); submit(); } },
+    el("h2", null, (editing ? "Edit: " : "") + (editing ? (item.title || M.label) : M.add)),
+    form.node, err,
+    el("div", { class: "acts-row" },
+      el("button", { class: "btn ghost", type: "button", onclick: () => close() }, "Cancel"),
+      el("button", { class: "btn", type: "submit" }, icon("heart", true), editing ? "Save changes" : "Save")));
+  close = openSheet(body, { onClose: () => { if (!saved) form.discard(); } });
+}
+function deleteEntry(key, item) {
+  confirmBox("Delete this entry?", "“" + (item.title || "This entry") + "” will be removed from this device. This cannot be undone.", "Delete", async () => {
+    S.items[key] = S.items[key].filter(x => x.id !== item.id); S.tomb[item.id] = Date.now(); await dropMedia(item.media); await save(); Sync.pushDelete(key, item.id, S.tomb[item.id]); toast("Deleted"); render();
+  });
+}
+
+/* ---------- views ---------- */
+const ui = {};
+function pageHead(title, sub, action) {
+  return el("div", { class: "head" }, el("div", null, el("h1", null, title), sub ? el("p", null, sub) : null), action);
+}
+function renderEntry(key, it) {
+  const M = MODS[key]; const card = el("article", { class: "entry" + (M.toggle === "done" && it.done ? " done" : "") });
+  const meta = el("div", { class: "meta" });
+  let d = it[M.dateKey] ? fmtDate(it[M.dateKey]) : "";
+  if (M.range && it[M.range[1]]) d += " – " + fmtDate(it[M.range[1]]);
+  if (d) meta.append(el("span", { class: "d" }, d));
+  M.fields.forEach(f => { if (f.chip && it[f.k]) meta.append(el("span", { class: "chip" }, it[f.k])); });
+  if (M.toggle && it[M.toggle] && key === "gifts") meta.append(el("span", { class: "chip warm" }, "Got it"));
+  card.append(el("div", { class: "entry-top" }, el("div", null, el("h3", null, it.title), meta),
+    el("div", { class: "acts" },
+      el("button", { class: "iconbtn", "aria-label": "Edit " + it.title, onclick: () => openEntryForm(key, it) }, icon("pencil")),
+      el("button", { class: "iconbtn", "aria-label": "Delete " + it.title, onclick: () => deleteEntry(key, it) }, icon("trash")))));
+  if (it.rating) card.append(el("div", { class: "stars", role: "img", "aria-label": it.rating + " of 5 hearts" }, "♥".repeat(it.rating) + "♡".repeat(5 - it.rating)));
+  if (M.extra) card.append(M.extra(it));
+  const multi = M.fields.filter(f => f.type === "textarea" && (f.body || f.list)).length > 1;
+  M.fields.forEach(f => {
+    if (f.type !== "textarea" || !it[f.k]) return;
+    if (f.list) { card.append(el("span", { class: "lbl" }, f.lbl), el("ol", { class: "stops" }, it[f.k].split("\n").filter(Boolean).map(s => el("li", null, s)))); }
+    else if (f.body) { if (multi || f.lbl) card.append(el("span", { class: "lbl" }, f.lbl || f.label)); card.append(el("p", { class: "body", style: multi || f.lbl ? "margin-top:2px" : "" }, it[f.k])); }
+  });
+  if (M.toggle) {
+    const fld = M.toggle;
+    const i = el("input", { type: "checkbox", checked: !!it[fld], onchange: async e => { it[fld] = e.target.checked; if (key === "jar") it.doneOn = e.target.checked ? isoDate(new Date()) : ""; it.updated = Date.now(); await save(); Sync.pushItem(key, it); render(); } });
+    card.append(el("label", { class: "check" }, i, M.toggleLabel || "Done"));
+  }
+  if (key === "jar" && it.done) card.append(el("div", { style: "margin-top:8px" }, el("button", { class: "btn ghost", type: "button", onclick: () => openEntryForm("dates", null, { title: it.title, activity: it.cat, date: it.doneOn || isoDate(new Date()), notes: it.note }) }, icon("calendar"), "Log as a date")));
+  if (it.media && it.media.length) card.append(thumbsFor(it.media));
+  return card;
+}
+function renderList(key) {
+  const M = MODS[key]; const u = ui[key] || (ui[key] = { q: "", f: "All" });
+  const frag = el("div");
+  frag.append(pageHead(M.label, M.blurb, el("button", { class: "btn", onclick: () => openEntryForm(key) }, icon("plus"), M.add)));
+  if (M.top) frag.append(M.top());
+  const all = S.items[key];
+  if (key === "plans" && all.length) {
+    const done = all.filter(x => x.done).length;
+    frag.append(el("div", { class: "card", style: "margin-bottom:14px" }, el("strong", null, done + " of " + all.length + " done"), el("div", { class: "progress", role: "progressbar", "aria-valuenow": Math.round(done / all.length * 100), "aria-valuemin": 0, "aria-valuemax": 100 }, el("i", { style: "width:" + (done / all.length * 100) + "%" }))));
+  }
+  const host = el("div", { class: "grid" });
+  if (all.length) {
+    const sw = el("div", { class: "searchwrap" }, icon("search"), el("input", { class: "search", type: "text", placeholder: "Search " + M.label.toLowerCase(), "aria-label": "Search", value: u.q, oninput: e => { u.q = e.target.value; draw(); } }));
+    frag.append(sw);
+    if (M.filter) {
+      const ff = M.fields.find(f => f.k === M.filter); const tabs = el("div", { class: "tabs", role: "group", "aria-label": "Filter" });
+      ["All", ...ff.opts].forEach(o => tabs.append(el("button", { type: "button", "aria-pressed": String(u.f === o), onclick: () => { u.f = o; render(); } }, o)));
+      frag.append(tabs);
+    }
+  }
+  function draw() {
+    let items = all.slice();
+    if (M.filter && u.f !== "All") items = items.filter(x => x[M.filter] === u.f);
+    const q = u.q.trim().toLowerCase();
+    if (q) items = items.filter(x => Object.values(x).some(v => typeof v === "string" && v.toLowerCase().includes(q)));
+    items.sort((a, b) => {
+      if (M.toggle === "done" && !!a.done !== !!b.done) return a.done ? 1 : -1;
+      const da = a[M.dateKey] || "", db = b[M.dateKey] || "";
+      if (key === "plans") return (da || "9999") < (db || "9999") ? -1 : 1;
+      if (key === "jar") return (b.created || 0) - (a.created || 0);
+      if (da !== db) return da < db ? 1 : -1;
+      return (b.created || 0) - (a.created || 0);
+    });
+    host.replaceChildren();
+    if (!all.length) host.append(el("div", { class: "card empty" }, el("h3", null, "Nothing here yet"), el("p", null, M.empty), el("button", { class: "btn", onclick: () => openEntryForm(key) }, icon("plus"), M.add)));
+    else if (!items.length) host.append(el("div", { class: "card empty" }, el("p", null, "No matches. Try another word or filter.")));
+    else items.forEach(it => host.append(renderEntry(key, it)));
+  }
+  draw(); frag.append(host); return frag;
+}
+function renderReminders() {
+  const M = MODS.reminders; const frag = el("div");
+  frag.append(pageHead(M.label, M.blurb, el("button", { class: "btn", onclick: () => openEntryForm("reminders") }, icon("plus"), M.add)));
+  const evs = allEvents(); const card = el("div", { class: "card" });
+  if (!evs.length) card.append(el("div", { class: "empty" }, el("h3", null, "No upcoming dates"), el("p", null, "Add your anniversary in your profile, or add a reminder here.")));
+  evs.forEach(e => {
+    const cust = e.id ? S.items.reminders.find(r => r.id === e.id) : null;
+    card.append(el("div", { class: "ev" }, el("div", { class: "when" }, countdown(e)),
+      el("div", { style: "flex:1;min-width:0" }, el("div", { class: "tt" }, e.title), el("div", { class: "ss" }, eventSub(e))),
+      cust ? el("div", { class: "acts" },
+        el("button", { class: "iconbtn", "aria-label": "Edit " + e.title, onclick: () => openEntryForm("reminders", cust) }, icon("pencil")),
+        el("button", { class: "iconbtn", "aria-label": "Delete " + e.title, onclick: () => deleteEntry("reminders", cust) }, icon("trash")))
+        : el("span", { class: "chip" }, "Profile")));
+  });
+  frag.append(card);
+  const reached = milestoneList().filter(m => m.date <= today()).slice(-5).reverse();
+  if (reached.length) {
+    frag.append(el("h2", { class: "sec" }, "Milestones reached"));
+    const mc = el("div", { class: "card" });
+    reached.forEach(m => mc.append(el("div", { class: "ev" }, el("div", { class: "when", style: "color:var(--muted)" }, fmtDate(isoDate(m.date))), el("div", { class: "tt" }, "Day " + m.n.toLocaleString() + " together"))));
+    frag.append(mc);
+  }
+  const past = S.items.reminders.filter(r => r.repeat === "once" && !nextOcc(r.date, "once")).sort((a, b) => a.date < b.date ? 1 : -1);
+  if (past.length) {
+    frag.append(el("h2", { class: "sec" }, "Past one-time dates"));
+    const pc = el("div", { class: "card" });
+    past.forEach(r => pc.append(el("div", { class: "ev" }, el("div", { class: "when", style: "color:var(--muted)" }, fmtDate(r.date)), el("div", { style: "flex:1" }, el("div", { class: "tt" }, r.title)),
+      el("button", { class: "iconbtn", "aria-label": "Delete " + r.title, onclick: () => deleteEntry("reminders", r) }, icon("trash")))));
+    frag.append(pc);
+  }
+  return frag;
+}
+function renderProfile() {
+  const frag = el("div");
+  frag.append(pageHead("Relationship Profile", "The two of you, in one place."));
+  const vals = { ...S.profile, photo: S.profile.photo ? [S.profile.photo] : [] };
+  const form = buildForm(PROFILE_FIELDS, vals);
+  const card = el("form", { class: "card", onsubmit: async e => {
+    e.preventDefault();
+    const { out } = form.collect(); const photo = (out.photo || [])[0] || null; delete out.photo;
+    await form.commit(); S.profile = Object.assign(S.profile, out, { photo, updated: Date.now() });
+    await save(); Sync.pushProfile(); toast("Profile saved"); render();
+  } }, form.node, el("div", { class: "acts-row" }, el("button", { class: "btn", type: "submit" }, icon("heart", true), "Save profile")));
+  frag.append(card); return frag;
+}
+function renderHome() {
+  const frag = el("div"); const p = S.profile; const [n1, n2] = names(); const t = together();
+  const hero = el("section", { class: "card hero" });
+  if (p.photo) { const img = el("img", { alt: "Us", style: "width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid var(--card-solid);box-shadow:var(--shadow);margin-bottom:10px" }); mediaURL(p.photo.id).then(u => { if (u) img.src = u; }); hero.append(img); }
+  if (p.name1 || p.name2) hero.append(el("div", { class: "names" }, n1 + " & " + n2));
+  else hero.append(el("div", { class: "names" }, "Our Little Universe"));
+  if (t && t.days != null) {
+    hero.append(el("div", { class: "big" }, t.days.toLocaleString()), el("div", { class: "small" }, (t.days === 1 ? "day" : "days") + " together" + (t.y || t.m ? " · " + [t.y ? t.y + (t.y === 1 ? " year" : " years") : "", t.m ? t.m + (t.m === 1 ? " month" : " months") : "", t.d ? t.d + (t.d === 1 ? " day" : " days") : ""].filter(Boolean).join(", ") : "")));
+  } else if (t) hero.append(el("div", { class: "big" }, t.future), el("div", { class: "small" }, "days until your story begins"));
+  else hero.append(el("div", { class: "small" }, "A private place for your memories, plans and milestones."), el("button", { class: "btn", onclick: () => go("profile") }, icon("heart", true), "Set up your profile"));
+  if (Sync.status === "live") hero.append(el("div", { class: "sync live" }, el("i"), "Synced live"));
+  frag.append(hero);
+  const evs = allEvents().slice(0, 3);
+  if (evs.length) {
+    frag.append(el("h2", { class: "sec" }, "Coming up"));
+    const c = el("div", { class: "card" });
+    evs.forEach(e => c.append(el("div", { class: "ev" }, el("div", { class: "when" }, countdown(e)), el("div", null, el("div", { class: "tt" }, e.title), el("div", { class: "ss" }, eventSub(e))))));
+    frag.append(c);
+  }
+  frag.append(el("h2", { class: "sec" }, "Quick add"));
+  frag.append(el("div", { class: "row", style: "flex-wrap:wrap" },
+    el("button", { class: "btn", onclick: () => openEntryForm("memories") }, icon("camera"), "Memory"),
+    el("button", { class: "btn ghost", onclick: () => openEntryForm("dates") }, icon("calendar"), "Date"),
+    el("button", { class: "btn ghost", onclick: () => openEntryForm("journal") }, icon("book"), "Journal"),
+    el("button", { class: "btn ghost", onclick: pullDate }, icon("jar"), "Pull a date"),
+    el("button", { class: "btn ghost", onclick: () => openEntryForm("checkins") }, icon("heart"), "Check-in"),
+    el("button", { class: "btn ghost", onclick: () => openEntryForm("gifts") }, icon("gift"), "Gift idea")));
+  const cst = checkinStats(); const gc = el("div", { class: "card", style: "margin-top:22px" }, el("span", { class: "lbl", style: "margin:0 0 6px" }, "Growing together"));
+  const haveWeek = cst.list.some(c => isoDate(weekStart(parseD(c.week))) === isoDate(weekStart(today())));
+  if (!cst.list.length) gc.append(el("p", { style: "margin:0 0 12px" }, "Rate the week once a week and pick one thing to do together. Your progress will show up here."));
+  else {
+    gc.append(el("p", { style: "margin:0 0 8px;font-weight:700" }, cst.streak + (cst.streak === 1 ? " week" : " weeks") + " in a row" + (cst.latest != null ? " · average " + cst.latest.toFixed(1) : "") + (cst.rate != null ? " · " + cst.rate + "% of actions done" : "")));
+    const pts = cst.list.filter(c => avgScore(c) != null).slice(-12).map(c => ({ v: avgScore(c), label: parseD(c.week).toLocaleDateString(undefined, { month: "short", day: "numeric" }) }));
+    if (pts.length > 1) gc.append(trendChart(pts));
+  }
+  gc.append(el("div", { class: "row", style: "margin-top:10px;flex-wrap:wrap" }, el("button", { class: "btn", onclick: () => openEntryForm("checkins") }, icon("heart", true), haveWeek ? "Add another check-in" : "Start this week's check-in"), cst.list.length ? el("button", { class: "btn ghost", onclick: () => go("checkins") }, "See progress") : null));
+  frag.append(gc);
+  const pool = ["dates", "memories", "journal", "talks", "travel"].flatMap(k => S.items[k].map(x => ({ k, x })));
+  if (pool.length) {
+    const lane = el("div", { class: "card lane", style: "margin-top:22px" });
+    const draw = () => {
+      const pick = pool[Math.floor(Math.random() * pool.length)]; const x = pick.x;
+      const text = x.story || x.notes || x.entry || x.experiences || "";
+      lane.replaceChildren(el("div", { class: "row", style: "justify-content:space-between" }, el("span", { class: "lbl", style: "margin:0" }, "From your scrapbook"),
+        el("button", { class: "iconbtn", "aria-label": "Show another memory", onclick: draw }, icon("shuffle"))),
+        el("div", { class: "q" }, x.title), el("div", { class: "note" }, [MODS[pick.k].label, x[MODS[pick.k].dateKey] ? fmtDate(x[MODS[pick.k].dateKey]) : ""].filter(Boolean).join(" · ")),
+        text ? el("p", { class: "body" }, text.length > 220 ? text.slice(0, 220) + "…" : text) : null);
+    };
+    draw(); frag.append(lane);
+  }
+  frag.append(el("h2", { class: "sec" }, "Your book"));
+  const tiles = el("div", { class: "tiles" });
+  KEYS.filter(k => k !== "reminders").concat("reminders").forEach(k => {
+    const n = k === "reminders" ? allEvents().length : k === "qa" ? S.items.qa.filter(x => x.kind === "q").length : S.items[k].length;
+    tiles.append(el("button", { class: "tile", onclick: () => go(k) }, icon(MODS[k].icon), el("span", { class: "n" }, n), el("span", { class: "t" }, MODS[k].label)));
+  });
+  tiles.append(el("button", { class: "tile", onclick: () => go("year") }, icon("star"), el("span", { class: "n" }, new Date().getFullYear()), el("span", { class: "t" }, "Our Year recap")));
+  frag.append(tiles); return frag;
+}
+
+/* ---------- backup, install ---------- */
+let deferredInstall = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; if (route === "more") render(); });
+window.addEventListener("appinstalled", () => { deferredInstall = null; toast("Installed. Look for Little Universe on your home screen."); if (route === "more") render(); });
+const blobToDataURL = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+function dataURLToBlob(u) { const [h, d] = u.split(","); const mime = (h.match(/:(.*?);/) || [])[1] || "application/octet-stream"; const bin = atob(d); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: mime }); }
+async function saveFile(name, blob) {
+  try {
+    const d = window.claude && claude.use ? await claude.use("downloads") : null;
+    if (d) { await d.save({ filename: name, data: blob }); toast("Backup saved"); return; }
+  } catch (e) { if (e && e.code === "declined") { toast("Backup cancelled"); return; } }
+  const u = URL.createObjectURL(blob); const a = el("a", { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+  toast("Backup ready. Check your downloads.");
+}
+async function exportAll(btn) {
+  btn.disabled = true; const old = btn.lastChild.textContent; btn.lastChild.textContent = "Preparing…";
+  try {
+    const media = {};
+    for (const id of await store.keys("media")) { const r = await store.get("media", id); if (r) media[id] = { type: r.type, data: await blobToDataURL(r.blob) }; }
+    const json = JSON.stringify({ app: "ourlovebook", version: 1, exported: new Date().toISOString(), state: S, media });
+    await saveFile("our-little-universe-backup-" + isoDate(new Date()) + ".json", new Blob([json], { type: "application/json" }));
+  } catch (e) { toast("The backup could not be created."); }
+  btn.disabled = false; btn.lastChild.textContent = old;
+}
+async function importFile(file, mode) {
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.app !== "ourlovebook" || !data.state) throw new Error("bad");
+    for (const id in (data.media || {})) { if (mode === "replace" || !(await store.get("media", id))) await store.put("media", id, { blob: dataURLToBlob(data.media[id].data), type: data.media[id].type }); }
+    const inc = data.state;
+    if (mode === "replace") { S = Object.assign(blankState(), inc); S.items = Object.assign(blankState().items, inc.items || {}); }
+    else {
+      KEYS.forEach(k => { const have = new Map(S.items[k].map(x => [x.id, x])); (inc.items[k] || []).forEach(x => { const m = have.get(x.id); if (!m) S.items[k].push(x); else if ((x.updated || 0) > (m.updated || 0)) Object.assign(m, x); }); });
+      if ((inc.profile && inc.profile.updated || 0) > (S.profile.updated || 0)) S.profile = inc.profile;
+    }
+    await save(); toast(mode === "replace" ? "Backup restored" : "Merged. New entries were added."); render();
+  } catch (e) { toast("That file is not an Our Little Universe backup."); }
+}
+function renderMore() {
+  const frag = el("div");
+  frag.append(pageHead("More", "Everything else, plus your backup."));
+  const tiles = el("div", { class: "tiles" });
+  [["profile", "Relationship Profile", "user"], ["talks", "Conversations", "chat"], ["gifts", "Gifts & Wishlist", "gift"], ["travel", "Travel Together", "plane"], ["plans", "Future Plans", "star"], ["reminders", "Anniversary & Reminders", "bell"], ["jar", "Date Jar", "jar"], ["qa", "Q&A Game", "chat"], ["checkins", "Weekly Check-in", "heart"], ["year", "Our Year", "star"]].forEach(([k, t, i]) =>
+    tiles.append(el("button", { class: "tile", onclick: () => go(k) }, icon(i), el("span", { class: "t", style: "color:var(--ink)" }, t))));
+  frag.append(tiles);
+  frag.append(el("h2", { class: "sec" }, "Live sync"));
+  frag.append(syncCard());
+  frag.append(el("h2", { class: "sec" }, "Privacy lock"));
+  frag.append(lockCard());
+  frag.append(el("h2", { class: "sec" }, "Backup and sharing"));
+  const exp = el("button", { class: "btn", onclick: e => exportAll(e.currentTarget) }, icon("download"), el("span", null, "Download backup"));
+  const mk = mode => { const i = el("input", { type: "file", accept: "application/json,.json", hidden: true, onchange: e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; if (mode === "replace") confirmBox("Replace everything?", "This swaps all entries on this device for the ones in the backup.", "Replace", () => importFile(f, mode)); else importFile(f, mode); } }); return i; };
+  const mi = mk("merge"), ri = mk("replace");
+  frag.append(el("div", { class: "card" },
+    el("p", { style: "margin-top:0" }, "Download a backup file to keep your book safe. If live sync is off, you can also send the file to your partner."),
+    el("div", { class: "row", style: "flex-wrap:wrap" }, exp,
+      el("button", { class: "btn ghost", onclick: () => mi.click() }, icon("upload"), "Import and merge"), mi,
+      el("button", { class: "btn ghost", onclick: () => ri.click() }, icon("upload"), "Import and replace"), ri),
+    el("p", { class: "note", style: "margin-bottom:0" }, "Each of you can keep a copy. Send each other your backup and choose merge to add what is new. Merging never deletes entries.")));
+  frag.append(el("h2", { class: "sec" }, "Install as an app"));
+  const inst = el("div", { class: "card" });
+  if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) inst.append(el("p", { style: "margin:0" }, "You are using the installed app."));
+  else {
+    if (deferredInstall) inst.append(el("button", { class: "btn", onclick: async () => { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; render(); } }, icon("download"), "Install Little Universe"));
+    inst.append(el("p", { class: "note", style: deferredInstall ? "" : "margin-top:0" }, "iPhone or iPad: open this page in Safari, tap Share, then Add to Home Screen. Android: open the browser menu and tap Install app. Windows, Mac and Chromebook: use the install icon in the Chrome or Edge address bar."));
+  }
+  frag.append(inst);
+  frag.append(el("h2", { class: "sec" }, "Start over"));
+  frag.append(el("div", { class: "card" }, el("p", { style: "margin-top:0" }, "Erase every entry and photo from this device."), el("button", { class: "btn danger", onclick: () => confirmBox("Erase everything?", "All entries, photos and videos on this device will be deleted, and the PIN is removed. If live sync is on, the shared copy stays online and loads again. Download a backup first if you might want them back.", "Erase everything", async () => { pinRec = null; meSlot = null; await store.clear("kv"); await store.clear("media"); Object.values(urlCache).forEach(u => URL.revokeObjectURL(u)); for (const k in urlCache) delete urlCache[k]; S = blankState(); toast("Everything erased"); go("home"); }) }, icon("trash"), "Erase all data")));
+  if (!store.persistent) frag.append(el("p", { class: "note" }, "This browser is not keeping data between visits, so photos may disappear when you close the page. Download a backup often."));
+  return frag;
+}
+
+/* ---------- live sync (hosted page only) ---------- */
+let renderTimer;
+function scheduleRender() {
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(function again() {
+    if (isLocked) return;
+    const a = document.activeElement;
+    const typing = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && $("#main").contains(a);
+    if (typing || $("#layer").children.length) { renderTimer = setTimeout(again, 1500); return; }
+    render();
+  }, 300);
+}
+function cleanMedia(list) { return (Array.isArray(list) ? list : []).filter(m => m && typeof m.id === "string" && (m.type === "image" || m.type === "video")).map(m => ({ id: m.id, type: m.type })); }
+function cleanItem(d, id) {
+  if (!d || typeof d !== "object" || Array.isArray(d)) return null;
+  const o = JSON.parse(JSON.stringify(d)); o.id = id;
+  if (o.media) o.media = cleanMedia(o.media);
+  if (typeof o.title !== "string") o.title = String(o.title || "Untitled");
+  return o;
+}
+const Sync = {
+  on: false, db: null, status: "off", q: {}, pSnap: null,
+  set(s) { this.status = s; if (route === "more" || route === "home") scheduleRender(); },
+  chain(key, fn) { const p = (this.q[key] || Promise.resolve()).then(fn).catch(e => this.fail(e)); this.q[key] = p; return p; },
+  fail(e) {
+    const code = e && e.code;
+    if (code === "invalid_argument") { this.on = false; this.set("readonly"); }
+    else if (code === "revoked") { this.on = false; this.set("error"); }
+    else if (code === "quota_exceeded") toast("The shared book is full. Delete something to add more.");
+    else this.set("slow");
+  },
+  async start() {
+    let db = null;
+    try { db = window.claude && claude.use ? await claude.use("db") : null; } catch (e) {}
+    if (!db) { this.set("off"); return; }
+    this.db = db; this.set("connecting");
+    const timer = setTimeout(() => { if (this.status === "connecting") this.set("slow"); }, 10000);
+    let firstItems = true, firstProfile = true;
+    try {
+      db.collection("items").onSnapshot(snap => {
+        this.applyItems(snap);
+        if (!snap.metadata.fromCache) {
+          clearTimeout(timer);
+          if (this.status !== "readonly") { this.on = true; this.set("live"); }
+          if (firstItems) {
+            firstItems = false; this.reconcile(snap);
+            if (firstProfile && this.pSnap && !this.pSnap.metadata.fromCache) { firstProfile = false; this.reconcileProfile(this.pSnap); }
+          }
+        }
+      }, () => { clearTimeout(timer); this.set("error"); });
+      db.doc("meta/profile").onSnapshot(snap => {
+        this.applyProfile(snap); this.pSnap = snap;
+        if (!snap.metadata.fromCache && this.on && firstProfile) { firstProfile = false; this.reconcileProfile(snap); }
+      }, () => {});
+    } catch (e) { this.set("error"); }
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && this.on) this.reconcileAll(); });
+  },
+  applyItems(snap) {
+    let changed = false;
+    snap.docs.forEach(d => {
+      const r = d.data(); if (!r || typeof r !== "object") return;
+      const mod = r.mod; if (!KEYS.includes(mod)) return;
+      const id = d.id, upd = Number(r.updated) || 0, arr = S.items[mod], i = arr.findIndex(x => x.id === id);
+      if (r.deleted) {
+        S.tomb[id] = Math.max(S.tomb[id] || 0, upd);
+        if (i >= 0 && upd >= (arr[i].updated || 0)) { dropMedia(arr[i].media, false); arr.splice(i, 1); changed = true; }
+        return;
+      }
+      if (S.tomb[id] && S.tomb[id] >= upd) return;
+      const item = cleanItem(r.data, id); if (!item) return; item.updated = upd;
+      if (i < 0) { arr.push(item); changed = true; }
+      else if (upd > (arr[i].updated || 0)) { arr[i] = item; changed = true; }
+    });
+    if (changed) { save(); scheduleRender(); }
+  },
+  reconcile(snap) {
+    const remote = new Map(); snap.docs.forEach(d => { const r = d.data(); if (r) remote.set(d.id, r); });
+    KEYS.forEach(k => S.items[k].forEach(it => {
+      const r = remote.get(it.id);
+      if (!r || (Number(r.updated) || 0) < (it.updated || it.created || 0)) this.pushItem(k, it);
+      else (it.media || []).forEach(m => { if (m.type === "image" && !S.synced[m.id]) this.uploadMedia(m.id); });
+    }));
+    Object.keys(S.tomb).forEach(id => { const r = remote.get(id); if (r && !r.deleted && (Number(r.updated) || 0) < S.tomb[id]) this.pushDelete(r.mod, id, S.tomb[id]); });
+  },
+  async reconcileAll() { try { this.reconcile(await this.db.collection("items").get()); } catch (e) {} },
+  pushItem(mod, it) {
+    if (!this.on) return;
+    const upd = it.updated || it.created || Date.now();
+    return this.chain(it.id, () => this.db.doc("items/" + it.id).set({ mod, updated: upd, deleted: false, data: JSON.parse(JSON.stringify(it)) }))
+      .then(() => (it.media || []).forEach(m => { if (m.type === "image" && !S.synced[m.id]) this.uploadMedia(m.id); }));
+  },
+  pushDelete(mod, id, upd) {
+    if (!this.on) return;
+    return this.chain(id, () => this.db.doc("items/" + id).set({ mod, updated: upd, deleted: true, data: null }));
+  },
+  applyProfile(snap) {
+    const r = snap.exists && snap.data(); if (!r || !r.data || typeof r.data !== "object") return;
+    const upd = Number(r.updated) || 0; if (upd <= (S.profile.updated || 0)) return;
+    const p = JSON.parse(JSON.stringify(r.data));
+    p.dates = Array.isArray(p.dates) ? p.dates.filter(x => x && typeof x.label === "string" && typeof x.date === "string") : [];
+    p.photo = p.photo ? (cleanMedia([p.photo])[0] || null) : null; p.updated = upd;
+    S.profile = p; save(); scheduleRender();
+  },
+  reconcileProfile(snap) { const r = snap.exists && snap.data(); if ((S.profile.updated || 0) > (r ? Number(r.updated) || 0 : 0)) this.pushProfile(); },
+  pushProfile() {
+    if (!this.on) return;
+    const ph = S.profile.photo; if (ph && ph.type === "image" && !S.synced[ph.id]) this.uploadMedia(ph.id);
+    return this.chain("profile", () => this.db.doc("meta/profile").set({ updated: S.profile.updated || Date.now(), data: JSON.parse(JSON.stringify(S.profile)) }));
+  },
+  async uploadMedia(id) {
+    if (!this.db || !this.on) return;
+    try {
+      const rec = await store.get("media", id); if (!rec || rec.type !== "image") return;
+      let blob = rec.blob, data = await blobToDataURL(blob);
+      if (data.length > 230000) { blob = await shrinkBlob(blob, 800, 0.6); data = await blobToDataURL(blob); }
+      if (data.length > 240000) { blob = await shrinkBlob(blob, 600, 0.5); data = await blobToDataURL(blob); }
+      if (data.length > 245000) return;
+      await this.db.doc("media/" + id).set({ type: "image", data });
+      S.synced[id] = 1; save();
+    } catch (e) {}
+  },
+  async fetchMedia(id) {
+    if (!this.db) return null;
+    try {
+      const s = await this.db.doc("media/" + id).get(); if (!s.exists) return null;
+      const d = s.data(); if (!d || typeof d.data !== "string" || !/^data:image\/(jpeg|png|webp);base64,/.test(d.data)) return null;
+      const rec = { blob: dataURLToBlob(d.data), type: "image" }; await store.put("media", id, rec); S.synced[id] = 1; return rec;
+    } catch (e) { return null; }
+  },
+  removeMedia(id) { if (this.db && this.on) this.chain("m" + id, () => this.db.doc("media/" + id).delete()); delete S.synced[id]; }
+};
+function syncCard() {
+  const TXT = {
+    off: "Live sync works in the hosted page. This copy keeps everything on this device.",
+    connecting: "Connecting to the shared book…",
+    slow: "The shared book is not reachable yet. Your changes are saved here and will sync when it connects.",
+    live: "Live. Changes you and your partner make show up on both phones within seconds.",
+    readonly: "You can see the shared book but not change it. Ask the owner to make you a Contributor.",
+    error: "Sync stopped. Reload the page to try again."
+  };
+  const st = Sync.status;
+  const card = el("div", { class: "card" }, el("div", { class: "sync" + (st === "live" ? " live" : ""), style: "margin:0 0 6px" }, el("i"), st === "live" ? "Synced live" : st === "off" ? "Not syncing" : "Sync status"), el("p", { style: "margin:0" }, TXT[st] || TXT.off));
+  if (st !== "off") card.append(el("p", { class: "note", style: "margin-bottom:0" }, "To add your partner: open this page on claude.ai, press Share and invite them as a Contributor. They need a claude.ai account. Photos sync and videos stay on the device that added them."));
+  return card;
+}
+
+/* ---------- PIN lock ---------- */
+let pinRec = null, isLocked = false, hiddenAt = 0;
+async function hashPin(pin, salt) {
+  try {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + ":" + pin));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  } catch (e) { let h = 5381; for (const c of salt + ":" + pin) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return "x" + h; }
+}
+function showLock() {
+  if (isLocked || !pinRec) return;
+  isLocked = true; $("#layer").replaceChildren(); $("#main").replaceChildren();
+  document.querySelectorAll(".lightbox").forEach(n => n.remove());
+  let entered = "", busy = false;
+  const dots = el("div", { class: "dots", "aria-hidden": "true" });
+  const msg = el("p", { class: "note", role: "status" }, "Enter your PIN");
+  const draw = () => dots.replaceChildren(...[0, 1, 2, 3].map(i => el("i", { class: i < entered.length ? "on" : "" })));
+  const ov = el("div", { class: "lock", role: "dialog", "aria-modal": "true", "aria-label": "Locked" });
+  const onKey = e => { if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === "Backspace") back(); };
+  const done = () => { document.removeEventListener("keydown", onKey); ov.remove(); isLocked = false; render(); };
+  const press = async d => {
+    if (busy || entered.length >= 4) return; entered += d; draw();
+    if (entered.length === 4) {
+      busy = true;
+      if ((await hashPin(entered, pinRec.salt)) === pinRec.hash) { done(); return; }
+      dots.classList.add("shake"); msg.textContent = "That PIN is not right. Try again.";
+      setTimeout(() => { dots.classList.remove("shake"); entered = ""; draw(); busy = false; }, 450);
+    }
+  };
+  const back = () => { if (!busy) { entered = entered.slice(0, -1); draw(); } };
+  document.addEventListener("keydown", onKey);
+  const pad = el("div", { class: "keypad" }, ...["1", "2", "3", "4", "5", "6", "7", "8", "9"].map(d => el("button", { type: "button", onclick: () => press(d) }, d)),
+    el("span"), el("button", { type: "button", onclick: () => press("0") }, "0"), el("button", { class: "ghostk", type: "button", "aria-label": "Delete last digit", onclick: back }, "Delete"));
+  ov.append(el("h1", null, "Our Little Universe"), msg, dots, pad, el("p", { class: "note", style: "max-width:300px;text-align:center" }, "Forgot your PIN? Clear this site's data in your browser settings. Synced entries stay safe online."));
+  draw(); document.body.append(ov);
+}
+document.addEventListener("visibilitychange", () => {
+  if (!pinRec) return;
+  if (document.visibilityState === "hidden") hiddenAt = Date.now();
+  else if (hiddenAt && Date.now() - hiddenAt > 30000) showLock();
+});
+function pinForm(title, needCurrent, needNew, onOk) {
+  let close;
+  const err = el("div", { role: "alert", style: "color:var(--coral);font-weight:700;margin-bottom:8px" });
+  const mk = (id, label) => { const i = el("input", { type: "password", id, inputmode: "numeric", maxlength: 4, autocomplete: "off", placeholder: "4 digits" }); return [el("div", { class: "field" }, el("label", { for: id }, label), i), i]; };
+  const [cw, ci] = mk("pin-cur", "Current PIN"), [nw, ni] = mk("pin-new", "New PIN"), [rw, ri] = mk("pin-rep", "Repeat new PIN");
+  const form = el("form", { onsubmit: async e => {
+    e.preventDefault();
+    if (needCurrent && (await hashPin(ci.value, pinRec.salt)) !== pinRec.hash) { err.textContent = "The current PIN is not right."; return; }
+    if (needNew) {
+      if (!/^\d{4}$/.test(ni.value)) { err.textContent = "Use exactly 4 digits."; return; }
+      if (ni.value !== ri.value) { err.textContent = "The two PINs do not match."; return; }
+    }
+    await onOk(needNew ? ni.value : ""); close();
+  } }, el("h2", null, title), needCurrent ? cw : null, needNew ? nw : null, needNew ? rw : null, err,
+    el("div", { class: "acts-row" }, el("button", { class: "btn ghost", type: "button", onclick: () => close() }, "Cancel"), el("button", { class: "btn", type: "submit" }, "Save")));
+  close = openSheet(form);
+}
+async function setPinValue(pin) {
+  if (!pin) { pinRec = null; await store.del("kv", "pin"); try { localStorage.removeItem("lb_pin"); } catch (e) {} toast("PIN removed"); }
+  else { const salt = uid(); pinRec = { salt, hash: await hashPin(pin, salt) }; await store.put("kv", "pin", pinRec); toast("PIN saved"); }
+  render();
+}
+function lockCard() {
+  const c = el("div", { class: "card" });
+  if (!pinRec) c.append(el("p", { style: "margin-top:0" }, "Add a 4-digit PIN so nobody else can open your book on this device."), el("button", { class: "btn", onclick: () => pinForm("Set a PIN", false, true, setPinValue) }, "Set a PIN"));
+  else c.append(el("p", { style: "margin-top:0" }, "Your PIN is on. The app locks when you leave it for 30 seconds."), el("div", { class: "row", style: "flex-wrap:wrap" },
+    el("button", { class: "btn", onclick: showLock }, "Lock now"),
+    el("button", { class: "btn ghost", onclick: () => pinForm("Change PIN", true, true, setPinValue) }, "Change PIN"),
+    el("button", { class: "btn danger", onclick: () => pinForm("Remove PIN", true, false, setPinValue) }, "Remove PIN")));
+  c.append(el("p", { class: "note", style: "margin-bottom:0" }, "A PIN keeps casual snoopers out. It does not encrypt your data, and each device has its own PIN."));
+  return c;
+}
+
+/* ---------- date jar ---------- */
+function jarTop() {
+  const left = S.items.jar.filter(x => !x.done).length;
+  const jar = el("span"); // trusted constant markup
+  jar.innerHTML = '<svg viewBox="0 0 120 150" aria-hidden="true"><rect x="30" y="8" width="60" height="16" rx="5" fill="var(--lav)"/><path d="M34 24h52l12 22v82a14 14 0 01-14 14H36a14 14 0 01-14-14V46z" fill="var(--card-solid)" stroke="var(--coral)" stroke-width="3"/><g fill="var(--peach)"><rect x="40" y="96" width="22" height="14" rx="3" transform="rotate(-12 51 103)"/><rect x="62" y="104" width="24" height="14" rx="3" transform="rotate(10 74 111)"/></g><g fill="var(--coral)"><rect x="34" y="112" width="24" height="14" rx="3" transform="rotate(8 46 119)"/><rect x="60" y="84" width="22" height="14" rx="3" transform="rotate(-6 71 91)"/></g><path d="M60 60c-4-7-14-3-10 5 2 4 10 9 10 9s8-5 10-9c4-8-6-12-10-5z" fill="var(--coral)"/></svg>';
+  return el("div", { class: "card jarcard" }, jar, el("div", { style: "flex:1;min-width:180px" },
+    el("h3", null, left ? left + (left === 1 ? " idea" : " ideas") + " in the jar" : "The jar is empty"),
+    el("p", { class: "note", style: "margin:4px 0 12px" }, "Add date ideas, then pull one when you cannot decide."),
+    el("button", { class: "btn", onclick: pullDate }, icon("jar"), "Pull a date")));
+}
+function pullDate() {
+  const pool = S.items.jar.filter(x => !x.done);
+  if (!pool.length) { toast(S.items.jar.length ? "The jar is empty. Add more ideas." : "Add a few date ideas first."); return; }
+  let close; const host = el("div");
+  const draw = () => {
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    host.replaceChildren(el("h2", { style: "text-align:center" }, "Your date is…"), el("div", { class: "pull" }, pick.title),
+      el("div", { style: "text-align:center" }, pick.cat ? el("span", { class: "chip" }, pick.cat) : null, pick.note ? el("p", { class: "body", style: "text-align:center" }, pick.note) : null),
+      el("div", { class: "acts-row", style: "justify-content:center;margin-top:16px" },
+        el("button", { class: "btn ghost", type: "button", onclick: draw }, icon("shuffle"), "Pull again"),
+        el("button", { class: "btn", type: "button", onclick: async () => {
+          pick.done = true; pick.doneOn = isoDate(new Date()); pick.updated = Date.now(); await save(); Sync.pushItem("jar", pick);
+          close(); toast("Have fun! Log it in Dating History afterwards."); render();
+        } }, icon("heart", true), "We'll do it")));
+  };
+  draw(); close = openSheet(host);
+}
+
+/* ---------- check-in chart ---------- */
+function trendChart(points) {
+  const W = 320, H = 130, pl = 26, pr = 10, pt = 12, pb = 22, n = points.length;
+  const x = i => n === 1 ? pl + (W - pl - pr) / 2 : pl + (W - pl - pr) * i / (n - 1);
+  const y = v => pt + (H - pt - pb) * (1 - (v - 1) / 9);
+  const ns = "http://www.w3.org/2000/svg"; const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", "Average check-in score over time, latest " + points[n - 1].v.toFixed(1) + " out of 10"); svg.style.width = "100%"; svg.style.height = "auto";
+  const mk = (t, a, txt) => { const e = document.createElementNS(ns, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.append(e); return e; };
+  [1, 5, 10].forEach(v => { mk("line", { x1: pl, x2: W - pr, y1: y(v), y2: y(v), stroke: "var(--line)", "stroke-width": 1 }); mk("text", { x: pl - 6, y: y(v) + 4, "text-anchor": "end", "font-size": 10, fill: "var(--muted)" }, v); });
+  const pts = points.map((p, i) => [x(i), y(p.v)]);
+  if (n > 1) {
+    mk("path", { d: "M" + pts.map(p => p.join(",")).join("L") + "L" + x(n - 1) + "," + y(1) + "L" + x(0) + "," + y(1) + "Z", fill: "var(--coral)", "fill-opacity": 0.14 });
+    mk("polyline", { points: pts.map(p => p.join(",")).join(" "), fill: "none", stroke: "var(--coral)", "stroke-width": 2.5, "stroke-linejoin": "round" });
+  }
+  pts.forEach((p, i) => mk("circle", { cx: p[0], cy: p[1], r: i === n - 1 ? 5 : 3, fill: i === n - 1 ? "var(--coral)" : "var(--card-solid)", stroke: "var(--coral)", "stroke-width": 2 }));
+  mk("text", { x: Math.min(pts[n - 1][0], W - pr - 4), y: Math.max(pts[n - 1][1] - 10, pt + 6), "text-anchor": "end", "font-size": 11, "font-weight": 700, fill: "var(--ink)" }, points[n - 1].v.toFixed(1));
+  mk("text", { x: pts[0][0], y: H - 6, "text-anchor": n === 1 ? "middle" : "start", "font-size": 10, fill: "var(--muted)" }, points[0].label);
+  if (n > 1) mk("text", { x: pts[n - 1][0], y: H - 6, "text-anchor": "end", "font-size": 10, fill: "var(--muted)" }, points[n - 1].label);
+  return svg;
+}
+function checkinTop() {
+  const st = checkinStats(), frag = el("div");
+  const thisWeek = isoDate(weekStart(today()));
+  if (!st.list.some(c => isoDate(weekStart(parseD(c.week))) === thisWeek))
+    frag.append(el("div", { class: "card", style: "margin-bottom:14px" }, el("strong", null, "This week's check-in is waiting"),
+      el("p", { class: "note", style: "margin:4px 0 12px" }, "A few minutes to rate the week and pick one thing to do together."),
+      el("button", { class: "btn", onclick: () => openEntryForm("checkins") }, icon("heart", true), "Start check-in")));
+  if (!st.list.length) return frag;
+  const delta = st.latest != null && st.prev != null ? st.latest - st.prev : null;
+  frag.append(el("div", { class: "kpis" },
+    el("div", { class: "kpi" }, el("b", null, st.streak), el("span", null, st.streak === 1 ? "week in a row" : "weeks in a row")),
+    el("div", { class: "kpi" }, el("b", null, st.rate == null ? "–" : st.rate + "%"), el("span", null, "weekly actions done")),
+    el("div", { class: "kpi" }, el("b", null, st.latest == null ? "–" : st.latest.toFixed(1)), el("span", null, "average score"), delta != null ? el("div", { class: "delta" }, (delta >= 0 ? "▲ " : "▼ ") + Math.abs(delta).toFixed(1)) : null)));
+  const pts = st.list.filter(c => avgScore(c) != null).slice(-12).map(c => ({ v: avgScore(c), label: parseD(c.week).toLocaleDateString(undefined, { month: "short", day: "numeric" }) }));
+  if (pts.length) frag.append(el("div", { class: "card", style: "margin-bottom:14px" }, el("strong", null, "Average score over time"), trendChart(pts)));
+  const last = st.list[st.list.length - 1];
+  if (last && last.scores) frag.append(el("div", { class: "card", style: "margin-bottom:14px" }, el("strong", null, "Latest by area"),
+    el("div", { class: "minibars" }, AREAS.map(([k, l]) => el("div", { class: "mb" }, el("span", null, l), el("i", { style: "--w:" + ((last.scores[k] || 0) * 10) + "%" }), el("b", null, last.scores[k] || "–"))))));
+  return frag;
+}
+
+/* ---------- Our Year ---------- */
+function renderYear() {
+  const frag = el("div"), thisY = new Date().getFullYear();
+  const yearOf = (it, M) => { const d = it[M.dateKey]; return d ? +d.slice(0, 4) : new Date(it.created || Date.now()).getFullYear(); };
+  const monthOf = (it, M) => { const d = it[M.dateKey]; return d ? +d.slice(5, 7) - 1 : new Date(it.created || Date.now()).getMonth(); };
+  const mods = ["dates", "memories", "talks", "travel", "journal", "checkins", "gifts"];
+  const years = new Set([thisY]); mods.forEach(k => S.items[k].forEach(it => years.add(yearOf(it, MODS[k]))));
+  const list = [...years].sort((a, b) => b - a);
+  const u = ui.year || (ui.year = { y: thisY }); if (!years.has(u.y)) u.y = thisY; const Y = u.y;
+  frag.append(pageHead("Our Year", "A look back at everything you saved together."));
+  if (list.length > 1) {
+    const tabs = el("div", { class: "tabs", role: "group", "aria-label": "Year" });
+    list.forEach(y => tabs.append(el("button", { type: "button", "aria-pressed": String(y === Y), onclick: () => { u.y = y; render(); } }, String(y))));
+    frag.append(tabs);
+  }
+  const by = {}; mods.forEach(k => { by[k] = S.items[k].filter(it => yearOf(it, MODS[k]) === Y); });
+  const plansDone = S.items.plans.filter(p => p.done && new Date(p.updated || p.created || 0).getFullYear() === Y);
+  const jarDone = S.items.jar.filter(p => p.done && p.doneOn && +p.doneOn.slice(0, 4) === Y);
+  const total = mods.reduce((n, k) => n + by[k].length, 0) + plansDone.length + jarDone.length;
+  const a = parseD(S.profile.anniversary), end = Y === thisY ? today() : new Date(Y, 11, 31);
+  const days = a && a <= end ? Math.round((end - a) / 864e5) : null, [n1, n2] = names();
+  const sec = (title, ...kids) => el("div", { class: "card", style: "margin-bottom:14px" }, el("span", { class: "lbl", style: "margin:0 0 6px" }, title), ...kids);
+  frag.append(el("div", { class: "card hero", style: "margin-bottom:14px" }, el("div", { class: "names" }, "Our " + Y),
+    S.profile.name1 || S.profile.name2 ? el("div", { class: "small" }, n1 + " & " + n2) : null,
+    el("div", { class: "big" }, total), el("div", { class: "small" }, total === 1 ? "moment saved" : "moments saved"),
+    days != null ? el("div", { class: "small" }, days.toLocaleString() + " days together " + (Y === thisY ? "so far" : "by the end of the year")) : null));
+  if (!total) { frag.append(el("div", { class: "card empty" }, el("h3", null, "Nothing saved for " + Y + " yet"), el("p", null, "Log dates, memories and check-ins and your recap fills in on its own."))); return frag; }
+  frag.append(el("div", { class: "tiles", style: "margin-bottom:14px" }, [["Dates", by.dates.length], ["Memories", by.memories.length], ["Trips", by.travel.length], ["Conversations", by.talks.length], ["Journal entries", by.journal.length], ["Check-ins", by.checkins.length], ["Plans done", plansDone.length], ["Jar dates done", jarDone.length]]
+    .map(([t, n]) => el("div", { class: "tile", style: "cursor:default" }, el("span", { class: "n" }, n), el("span", { class: "t" }, t)))));
+  const rated = by.dates.filter(d => d.rating).sort((x, z) => z.rating - x.rating || (z.date || "").localeCompare(x.date || ""));
+  if (rated.length) {
+    const f = rated[0];
+    frag.append(sec("Favourite date", el("h3", null, f.title), el("div", { class: "meta" }, el("span", { class: "d" }, fmtDate(f.date)), f.location ? el("span", { class: "chip" }, f.location) : null),
+      el("div", { class: "stars" }, "♥".repeat(f.rating) + "♡".repeat(5 - f.rating)), f.notes ? el("p", { class: "body" }, f.notes.length > 200 ? f.notes.slice(0, 200) + "…" : f.notes) : null));
+  }
+  const locs = {}; by.dates.forEach(d => { const l = (d.location || "").trim(); if (l) { const k = l.toLowerCase(); (locs[k] = locs[k] || { name: l, n: 0 }).n++; } });
+  const topLocs = Object.values(locs).sort((x, z) => z.n - x.n).slice(0, 3);
+  if (by.travel.length || topLocs.length) {
+    frag.append(sec("Where we went",
+      ...by.travel.slice(0, 6).map(t => el("div", { class: "ev" }, el("div", { class: "tt", style: "flex:1" }, t.title), t.status ? el("span", { class: "chip" }, t.status) : null)),
+      ...topLocs.map(l => el("div", { class: "ev" }, el("div", { class: "tt", style: "flex:1" }, l.name), el("span", { class: "chip warm" }, l.n + (l.n === 1 ? " date" : " dates"))))));
+  }
+  const moods = {}; by.journal.forEach(j => { if (j.mood) moods[j.mood] = (moods[j.mood] || 0) + 1; });
+  const ml = Object.entries(moods).sort((x, z) => z[1] - x[1]).slice(0, 5);
+  if (ml.length) frag.append(sec("How we felt", ...ml.map(([m, n]) => el("div", { class: "hbar" }, el("span", null, m), el("i", { style: "width:" + Math.max(6, n / ml[0][1] * 100) + "%" }), el("b", null, n)))));
+  const months = Array(12).fill(0); mods.forEach(k => by[k].forEach(it => { months[monthOf(it, MODS[k])]++; }));
+  const peak = Math.max(...months), pi = months.indexOf(peak), pm = new Date(Y, pi, 1).toLocaleDateString(undefined, { month: "long" });
+  frag.append(sec("Month by month", el("div", { class: "note", style: "margin:0" }, "Busiest month: " + pm + " with " + peak + (peak === 1 ? " entry." : " entries.")),
+    el("div", { class: "yearbar", role: "img", "aria-label": "Entries per month. Busiest month " + pm + " with " + peak }, months.map((n, i) => el("div", { class: i === pi ? "peak" : "" }, el("i", { style: "height:" + (peak ? Math.max(4, n / peak * 76) : 4) + "px" }), "JFMAMJJASOND"[i])))));
+  const ci = by.checkins.slice().sort((x, z) => (x.week < z.week ? -1 : 1)), cav = ci.map(avgScore).filter(v => v != null);
+  if (ci.length) {
+    const rt = ci.filter(c => c.lastDone), pts = rt.reduce((s2, c) => s2 + (c.lastDone === "yes" ? 1 : c.lastDone === "part" ? 0.5 : 0), 0);
+    frag.append(sec("Growing together", el("p", { style: "margin:0" }, ci.length + (ci.length === 1 ? " weekly check-in" : " weekly check-ins") + ". " +
+      (cav.length > 1 ? "The average score moved from " + cav[0].toFixed(1) + " to " + cav[cav.length - 1].toFixed(1) + ". " : "") +
+      (rt.length ? "You followed through on " + Math.round(pts / rt.length * 100) + "% of your weekly actions." : ""))));
+  }
+  const photos = ["memories", "dates", "travel"].flatMap(k => by[k].flatMap(it => it.media || [])).filter(m => m.type === "image").slice(0, 8);
+  if (photos.length) frag.append(sec("Photo wall", thumbsFor(photos)));
+  const ms = milestoneList().filter(m => m.date.getFullYear() === Y && m.date <= today()).map(m => "Day " + m.n.toLocaleString() + " together");
+  if (a && Y > a.getFullYear() && new Date(Y, a.getMonth(), a.getDate()) <= today()) ms.unshift("Anniversary: " + (Y - a.getFullYear()) + (Y - a.getFullYear() === 1 ? " year" : " years") + " together");
+  if (ms.length) frag.append(sec("Milestones", ...ms.map(t => el("div", { class: "ev" }, el("div", { class: "tt" }, t)))));
+  return frag;
+}
+
+/* ---------- Q&A game ---------- */
+const QA_BANK = {
+  Fun: [
+    "If we could teleport anywhere for one dinner tonight, where would we go?",
+    "Which movie character reminds you of me?",
+    "What would our reality show be called?",
+    "Which animals are we as a couple?",
+    "If we opened a café together, what would be on the menu?",
+    "What is the funniest thing that has happened to us?",
+    "What harmless habit of mine makes you smile?",
+    "If we swapped lives for a day, what would you do first?",
+    "What would we name our future pet?"
+  ],
+  Deep: [
+    "When did you first feel safe with me?",
+    "What is one thing I do that makes you feel most loved?",
+    "Is there something you have wanted to tell me but have not?",
+    "What worry would you like my help with?",
+    "How have you changed since we met?",
+    "What does a perfect ordinary day with me look like?",
+    "What do you need more of from me right now?",
+    "What did you learn about love when you were growing up?"
+  ],
+  Memories: [
+    "What is your favourite memory of us so far?",
+    "What was your first impression of me?",
+    "What moment made you realise you liked me?",
+    "What is the best meal we have shared?",
+    "Which outing do you replay in your head?",
+    "What is the sweetest thing I have done for you?",
+    "What were you thinking on our first date?",
+    "Which song reminds you of us?"
+  ],
+  Future: [
+    "Where do you see us in five years?",
+    "What is one trip we must take together?",
+    "What tradition should we start?",
+    "What is one goal we should reach this year?",
+    "What does our dream home feel like?",
+    "What do you want us to be doing when we are 70?",
+    "What is something new we should try together?",
+    "What is one habit we should build as a couple?"
+  ],
+  Flirty: [
+    "What do you love about how I look when I am not trying?",
+    "Describe our perfect night in, using three words.",
+    "What do you find attractive about me that is not physical?",
+    "What compliment do you wish I gave more often?",
+    "Where is the most romantic place we have been?",
+    "What small thing do I do that makes your heart skip?",
+    "What surprise date would you plan for me?",
+    "What is your favourite way for me to say good morning?"
+  ]
+};
+let meSlot = null;
+const slotName = s => (s === "p1" ? names()[0] : names()[1]);
+function answerOf(qid, slot) {
+  return S.items.qa.filter(x => x.kind === "a" && x.qid === qid && x.slot === slot).sort((a, b) => (b.updated || 0) - (a.updated || 0))[0];
+}
+async function setMe(v) { meSlot = v; await store.put("kv", "me", v); render(); }
+async function saveAnswer(q, text) {
+  if (!text) { toast("Write an answer first."); return; }
+  let a = answerOf(q.id, meSlot);
+  if (a) { a.text = text; a.updated = Date.now(); }
+  else { a = { id: uid(), kind: "a", title: "Answer", qid: q.id, slot: meSlot, text, date: isoDate(new Date()), created: Date.now(), updated: Date.now() }; S.items.qa.push(a); }
+  await save(); Sync.pushItem("qa", a); toast("Answer saved");
+  const old = document.getElementById("qa-card-" + q.id); if (old) old.replaceWith(qaCard(q));
+}
+function deleteQuestion(q) {
+  confirmBox("Delete this question?", "The question and both answers will be removed.", "Delete", async () => {
+    const rm = S.items.qa.filter(x => x.id === q.id || x.qid === q.id), now = Date.now();
+    S.items.qa = S.items.qa.filter(x => !rm.includes(x));
+    rm.forEach(x => { S.tomb[x.id] = now; Sync.pushDelete("qa", x.id, now); });
+    await save(); toast("Deleted"); render();
+  });
+}
+function qaCard(q) {
+  const other = meSlot === "p1" ? "p2" : "p1";
+  const mine = meSlot ? answerOf(q.id, meSlot) : null, theirs = meSlot ? answerOf(q.id, other) : null;
+  const card = el("article", { class: "entry", id: "qa-card-" + q.id });
+  card.append(el("div", { class: "entry-top" }, el("div", null, el("h3", null, q.title),
+    el("div", { class: "meta" }, el("span", { class: "d" }, fmtDate(q.date)), q.cat ? el("span", { class: "chip" }, q.cat) : null, mine && theirs ? el("span", { class: "chip warm" }, "Both answered") : null)),
+    el("div", { class: "acts" }, el("button", { class: "iconbtn", "aria-label": "Delete question", onclick: () => deleteQuestion(q) }, icon("trash")))));
+  if (!meSlot) { card.append(el("p", { class: "note" }, "Choose who is using this phone above to answer.")); return card; }
+  const ta = el("textarea", { class: "qa-ta", id: "qa-" + q.id, "aria-label": "Your answer", placeholder: "Your answer…" }); ta.value = mine ? mine.text : "";
+  card.append(el("span", { class: "lbl" }, "Your answer, " + slotName(meSlot)), ta,
+    el("div", { class: "acts-row" }, el("button", { class: "btn", type: "button", onclick: () => saveAnswer(q, ta.value.trim()) }, icon("heart", true), mine ? "Update answer" : "Save answer")));
+  if (!mine) card.append(el("p", { class: "note", style: "margin-bottom:0" }, theirs ? slotName(other) + " has answered. Answer yours to see it." : slotName(other) + "'s answer stays hidden until you answer."));
+  else if (theirs) card.append(el("span", { class: "lbl" }, slotName(other) + "'s answer"), el("p", { class: "body", style: "margin-top:2px" }, theirs.text));
+  else card.append(el("p", { class: "note", style: "margin-bottom:0" }, "Waiting for " + slotName(other) + " to answer."));
+  return card;
+}
+function pullQuestion(cat) {
+  const used = new Set(S.items.qa.filter(x => x.kind === "q").map(x => x.title));
+  const cats = cat && cat !== "All" ? [cat] : Object.keys(QA_BANK);
+  const pool = cats.flatMap(c => (QA_BANK[c] || []).map(t => ({ t, c }))).filter(x => !used.has(x.t));
+  if (!pool.length) { toast("You have used every question here. Add your own."); return; }
+  let close; const host = el("div");
+  const draw = () => {
+    const p = pool[Math.floor(Math.random() * pool.length)];
+    host.replaceChildren(el("h2", { style: "text-align:center" }, "Your question is…"), el("div", { class: "pull" }, p.t),
+      el("div", { style: "text-align:center" }, el("span", { class: "chip" }, p.c)),
+      el("div", { class: "acts-row", style: "justify-content:center;margin-top:16px" },
+        el("button", { class: "btn ghost", type: "button", onclick: draw }, icon("shuffle"), "Pull another"),
+        el("button", { class: "btn", type: "button", onclick: async () => {
+          const q = { id: uid(), kind: "q", title: p.t, cat: p.c, date: isoDate(new Date()), created: Date.now(), updated: Date.now() };
+          S.items.qa.push(q); await save(); Sync.pushItem("qa", q); close(); toast("Added. You can both answer now."); render();
+        } }, icon("heart", true), "Ask this one")));
+  };
+  draw(); close = openSheet(host);
+}
+function renderQA() {
+  const frag = el("div"), u = ui.qa || (ui.qa = { f: "All" });
+  frag.append(pageHead("Q&A Game", "Pull a question, answer on your own phones, then see each other's answers.",
+    el("button", { class: "btn", onclick: () => pullQuestion(u.f) }, icon("chat"), "Pull a question")));
+  if (!meSlot) {
+    const [n1, n2] = names();
+    frag.append(el("div", { class: "card", style: "margin-bottom:14px" }, el("strong", null, "Who is using this phone?"),
+      el("p", { class: "note", style: "margin:4px 0 12px" }, "Your answers are saved under this name. You can switch later."),
+      el("div", { class: "row", style: "flex-wrap:wrap" }, el("button", { class: "btn", onclick: () => setMe("p1") }, n1), el("button", { class: "btn ghost", onclick: () => setMe("p2") }, n2))));
+  } else frag.append(el("p", { class: "note", style: "margin:0 0 10px" }, "Answering as " + slotName(meSlot) + ". ", el("button", { class: "iconbtn", style: "display:inline;padding:0 4px;text-decoration:underline", onclick: () => setMe(null) }, "Not you?")));
+  const tabs = el("div", { class: "tabs", role: "group", "aria-label": "Question type" });
+  ["All", ...Object.keys(QA_BANK), "Our own"].forEach(o => tabs.append(el("button", { type: "button", "aria-pressed": String(u.f === o), onclick: () => { u.f = o; render(); } }, o)));
+  frag.append(tabs, el("div", { style: "margin-bottom:12px" }, el("button", { class: "btn ghost", onclick: () => openEntryForm("qa") }, icon("plus"), "Write our own question")));
+  const qs = S.items.qa.filter(x => x.kind === "q" && (u.f === "All" || x.cat === u.f)).sort((a, b) => (b.created || 0) - (a.created || 0));
+  const host = el("div", { class: "grid" });
+  if (!qs.length) host.append(el("div", { class: "card empty" }, el("h3", null, "No questions yet"), el("p", null, "Pull one on your next outing. Answer on your own phones, then compare."), el("button", { class: "btn", onclick: () => pullQuestion(u.f) }, icon("chat"), "Pull a question")));
+  qs.forEach(q => host.append(qaCard(q)));
+  frag.append(host); return frag;
+}
+
+/* ---------- shell and routing ---------- */
+const NAV = [["home", "Home", "home"], ["profile", "Profile", "user"], ["dates", "Dating History", "calendar"], ["jar", "Date Jar", "jar"], ["qa", "Q&A Game", "chat"], ["memories", "Memory Journal", "camera"], ["talks", "Conversations", "chat"], ["gifts", "Gifts & Wishlist", "gift"], ["travel", "Travel Together", "plane"], ["journal", "Relationship Journal", "book"], ["checkins", "Weekly Check-in", "heart"], ["plans", "Future Plans", "star"], ["reminders", "Reminders", "bell"], ["year", "Our Year", "star"], ["more", "Sync, lock, backup", "more"]];
+const BAR = [["home", "Home", "home"], ["memories", "Memories", "camera"], ["dates", "Dates", "calendar"], ["journal", "Journal", "book"], ["more", "More", "more"]];
+let route = "home";
+function go(r) { if (location.hash.slice(1) === r) { route = r; render(); window.scrollTo(0, 0); } else location.hash = r; }
+function drawNav() {
+  const side = $("#side"), bar = $("#bar");
+  side.replaceChildren(el("div", { class: "logo" }, "Our Little Universe"), ...NAV.map(([r, t, i]) => el("button", { type: "button", "aria-current": route === r ? "page" : null, onclick: () => go(r) }, icon(i), t)));
+  const inBar = BAR.some(b => b[0] === route);
+  bar.replaceChildren(...BAR.map(([r, t, i]) => el("button", { type: "button", "aria-current": (route === r || (r === "more" && !inBar)) ? "page" : null, onclick: () => go(r) }, icon(i), t)));
+}
+function render() {
+  if (isLocked) return;
+  const main = $("#main"); drawNav();
+  let v;
+  if (route === "home") v = renderHome();
+  else if (route === "profile") v = renderProfile();
+  else if (route === "more") v = renderMore();
+  else if (route === "reminders") v = renderReminders();
+  else if (route === "year") v = renderYear();
+  else if (route === "qa") v = renderQA();
+  else if (MODS[route]) v = renderList(route);
+  else { route = "home"; v = renderHome(); }
+  main.replaceChildren(v);
+}
+window.addEventListener("hashchange", () => { route = location.hash.slice(1) || "home"; render(); window.scrollTo(0, 0); });
+
+(function hearts() {
+  const h = $("#hearts");
+  for (let i = 0; i < 14; i++) {
+    const s = el("span", null, "♥"); s.style.left = (Math.random() * 96) + "%"; s.style.fontSize = (12 + Math.random() * 22) + "px";
+    s.style.animationDuration = (14 + Math.random() * 16) + "s"; s.style.animationDelay = (-Math.random() * 28) + "s"; h.append(s);
+  }
+})();
+(async function init() {
+  route = location.hash.slice(1) || "home";
+  await load();
+  applyDefaultNames();
+  try { pinRec = await store.get("kv", "pin"); } catch (e) { pinRec = null; }
+  try { meSlot = (await store.get("kv", "me")) || null; } catch (e) { meSlot = null; }
+  if (pinRec && pinRec.hash) showLock(); else { pinRec = null; render(); }
+  Sync.start();
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} }
+})();
+</script>
+</body>
+</html>
